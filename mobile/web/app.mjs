@@ -116,7 +116,10 @@ function draw(t){
   overlay(canvas,video,pts,p?move.ids[1]+p.side:null,front,t/1000);
   text('status',tracker.estimate?'●  TORSO EST.':'●  LIVE');
   text('angle',p?Math.round(p.angle)+'°':'—');
-  text('message',!p?'Tracking paused · '+move.cue:tracker.phase==='ready'?'Show the starting position':tracker.phase==='active'?'Return to your starting position':move.cue)
+  const missing=move.ids.filter(i=>![i,i+1].some(j=>pts?.[j]?.visibility>.55&&pts[j].x>0&&pts[j].x<1&&pts[j].y>0&&pts[j].y<1));
+  const jointNames={11:'shoulder',13:'elbow',15:'wrist',23:'hip',25:'knee',27:'ankle'};
+  const lost=missing.length?'Show your '+missing.map(i=>jointNames[i]).join(', '):'Move into a clearer '+move.view.toLowerCase()+' view';
+  text('message',!p?'Tracking paused · '+lost:tracker.phase==='ready'?'Show the starting position':tracker.phase==='active'?'Return to your starting position':move.cue)
  }catch(e){stop();text('message','Tracking interrupted. Restart camera.');console.error(e)}
 }
 function stageClear(){canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height)}

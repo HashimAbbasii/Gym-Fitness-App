@@ -17,14 +17,14 @@ arms('seatcurl','Seated curl',E,'seat',k=>({u:4,f:12+122*k}),'db');
 arms('inclinecurl','Incline curl',E,'incline',k=>({u:-6,f:5+125*k}),'db');
 arms('preacher','Preacher curl',E,'seat',k=>({tilt:14,u:40,f:50+112*k}),'db');
 arms('barcurl','Barbell curl',E,'stand',k=>({u:9*k,f:10+123*k,fw:-7}),'bar');
-arms('kickback','Triceps kickback',P,'hinge',k=>({u:-72,f:23-93*k}),'db');
+arms('kickback','Triceps kickback',['E',115,150],'hinge',k=>({u:-72,f:23-93*k}),'db');
 arms('skull','Lying triceps extension',P,'back',k=>({u:182,f:269-87*k}),'db');
 arms('pushdown','Cable pushdown',P,'stand',k=>({tilt:9,u:-5,f:100-99*k}),'high');
 arms('seat_tri','Seated overhead extension',P,'seat',k=>({u:183,f:284-101*k}),'db');
 
 const shoulders=(...args)=>add('Shoulders',...args);
 shoulders('seat_press','Seated shoulder press',['E',102,134],'seat',k=>({u:0,uw:83+91*k,f:180}),'db','Front');
-shoulders('seat_raise','Seated lateral raise',S,'seat',k=>({uw:8+80*k,fw:7+72*k}),'db','Front');
+shoulders('seat_raise','Seated lateral raise',['S',36,75],'seat',k=>({uw:8+80*k,fw:7+72*k}),'db','Front');
 shoulders('scaption','Dumbbell Y raise',['S',30,110],'stand',k=>({uw:10+126*k,fw:10+126*k}),'db','Front');
 shoulders('bar_front','Barbell front raise',S,'stand',k=>({u:8+80*k,f:17+80*k,fw:-12}),'bar');
 shoulders('upright','Upright row',['E',145,87],'stand',k=>({uw:8+81*k,fw:-12-130*k}),'bar','Front');
@@ -59,7 +59,7 @@ legs('chair','Chair squat',K,'stand',k=>({...squat(k),y:14+54*k,z:-49*k,q:5+80*k
 legs('overhead','Overhead squat',K,'stand',k=>({...squat(k),u:180,f:180,uw:12,fw:10}),'bar');
 legs('wall','Wall squat',K,'stand',k=>({y:22+52*k,z:-48,q:32+58*k,s:19-19*k,u:90,f:92}),'wall');
 legs('deadlift','Dumbbell deadlift',H,'stand',k=>({y:14+30*k,z:-32*k,tilt:57*k,q:6+50*k,s:-5-13*k,u:3,f:5}),'db');
-legs('hamstring','Standing leg curl',['K',150,100],'stand',(k,d)=>({s:d===1?-4-105*k:-4,u:33,f:109})); 
+legs('hamstring','Standing leg curl',['K',138,110],'stand',(k,d)=>({s:d===1?-4-105*k:-4,u:33,f:109})); 
 legs('seated_curl','Seated leg curl',['K',154,105],'seat',k=>({s:88-96*k,u:5,f:55}),'roller');
 legs('kick','Standing kickback',['H',158,141],'stand',(k,d)=>({tilt:8,q:d===1?-55*k:2,s:d===1?-6-55*k:-2,u:48,f:83}));
 const core=(...args)=>add('Core',...args);

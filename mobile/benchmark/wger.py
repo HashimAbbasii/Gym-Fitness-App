@@ -12,7 +12,7 @@ def download(row):
     out=root/(row['key']+'.mp4')
     if out.exists():return
     if row['url'].startswith('https://wger.de/media/'):
-        if not subprocess.run(['curl.exe','-fsSL','--max-time','90',row['url'],'-o',str(out)+'.part']).returncode:
-            Path(str(out)+'.part').replace(out)
-with concurrent.futures.ThreadPoolExecutor(4) as pool:list(pool.map(download,rows[104:]))
+        if not subprocess.run(['curl.exe','-fsSL','--max-time','360',row['url'],'-o',str(out)+'.retry']).returncode:
+            Path(str(out)+'.retry').replace(out)
+with concurrent.futures.ThreadPoolExecutor(5) as pool:list(pool.map(download,rows[104:]))
 (root/'sources.json').write_text(json.dumps(rows,indent=2))
