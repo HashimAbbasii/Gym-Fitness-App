@@ -1,3 +1,4 @@
+import {rig} from './poses.mjs';
 const lime='#ceff54';
 const edges=[[11,12],[23,24],[11,23],[12,24],[11,13],[12,14],[13,15],[14,16],[23,25],[24,26],[25,27],[26,28],[27,31],[28,32]];
 function line(c,a,b,color,width){
@@ -12,10 +13,11 @@ export function stage(canvas){
  const c=canvas.getContext('2d');c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,w,h);
  return [c,w,h]
 }
-export function preview(canvas,t){
+export function preview(canvas,t,id){
+ const body=rig(id,t);
  const [c,w,h]=stage(canvas);
- const s=Math.min(h/420,w/320),yaw=.48+.5*Math.sin(t*.8),cos=Math.cos(yaw),sin=Math.sin(yaw);
- c.save();c.translate(w*.54,h*.42);c.scale(s,s);
+ const s=body.floor?Math.min(h/350,w/365):Math.min(h/430,w/340),yaw=body.floor?1.22+.13*Math.sin(t):.48+.5*Math.sin(t*.8),cos=Math.cos(yaw),sin=Math.sin(yaw);
+ c.save();c.translate(w*.5,h*(body.floor?.29:.43));c.scale(s,s);
  for(let i=-10;i<=10;i++){
   line(c,[i*18,60],[i*64,255],'#a3a8ff17',1);
   line(c,[-400,60+i*i*2],[400,60+i*i*2],'#a3a8ff0b',1)
@@ -46,21 +48,19 @@ export function preview(canvas,t){
    prev=pts;
   }
  }
- const breath=2*Math.sin(t*2.5);
- mesh([0,-131,0],[0,-88,0],[4,15,17,15,10,5],1.08);
- mesh([0,-94,0],[0,-74,0],[8,10,16]);
- mesh([0,-79+breath,0],[0,22,0],[26,40,35,27,23,28,23],.57);
+ const {spine}=body;
+ mesh(spine(145),spine(102),[4,15,17,15,10,5],1.08);
+ mesh(spine(108),spine(88),[8,10,16]);
+ mesh(spine(93),spine(-8),[26,40,35,27,23,28,23],.57);
  for(const side of [-1,1]){
-  let a=[side*36,-69+breath,0],e=[side*42,-20,5];
-  const angle=.35+2.1*(.5+.5*Math.sin(t*2.4));
-  let wrist=[side*45,e[1]+41*Math.cos(angle),e[2]+41*Math.sin(angle)];
-  mesh(a,e,[9,13,10,11,7],1,true);mesh(e,wrist,[7,10,8,5,6],1,true);
-  let hip=[side*15,14,0],knee=[side*24,74,6],ankle=[side*28,128,0];
-  mesh(hip,knee,[12,15,14,10,8]);mesh(knee,ankle,[8,10,9,5,5]);mesh(ankle,[side*29,136,19],[6,8,4]);
+  const {shoulder:a,elbow:e,wrist,hip,knee,ankle,foot}=body.side(side);
+  mesh(a,e,[9,13,10,11,7],1,body.weights);mesh(e,wrist,[7,10,8,5,6],1,body.weights);
+  mesh(hip,knee,[12,15,14,10,8],1,!body.weights);mesh(knee,ankle,[8,10,9,5,5]);mesh(ankle,foot,[6,8,4]);
   for(const [p,q] of [[a,e],[e,wrist],[hip,knee],[knee,ankle]])line(c,project(p),project(q),'#ceff54ab',1.4);
   for(const p of [a,e,wrist,hip,knee,ankle]){
    dot(c,project(p),7,'#ceff5422');dot(c,project(p),2.7,lime)
   }
+  if(!body.weights)continue;
   const mid=project(wrist);
   line(c,[mid[0]-16,mid[1]],[mid[0]+16,mid[1]],'#eeeaff',4);
   for(const d of [-1,1])line(c,[mid[0]+d*12,mid[1]-9],[mid[0]+d*12,mid[1]+9],lime,7)

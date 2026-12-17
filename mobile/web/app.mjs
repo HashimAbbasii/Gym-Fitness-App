@@ -99,7 +99,7 @@ function draw(t){
  requestAnimationFrame(draw);
  if(document.hidden||t-lastDraw<33)return;
  lastDraw=t;
- if(mode==='idle'||mode==='loading'){preview(canvas,reduced?0:t/1000);return}
+ if(mode==='idle'||mode==='loading'){preview(canvas,reduced?1:t/1000,move.id);return}
  if(mode==='ready'){
   if(t<origin){text('message','Starting in '+Math.ceil((origin-t)/1000)+' · '+move.view+' view');stageClear();return}
   state('live')
