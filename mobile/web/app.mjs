@@ -114,6 +114,7 @@ function draw(t){
   const p=readPose(pts,move,video.videoWidth,video.videoHeight,tracker.side);
   if(tracker.step(t,p))hit();
   overlay(canvas,video,pts,p?move.ids[1]+p.side:null,front,t/1000);
+  text('status',tracker.estimate?'●  TORSO EST.':'●  LIVE');
   text('angle',p?Math.round(p.angle)+'°':'—');
   text('message',!p?'Tracking paused · '+move.cue:tracker.phase==='ready'?'Show the starting position':tracker.phase==='active'?'Return to your starting position':move.cue)
  }catch(e){stop();text('message','Tracking interrupted. Restart camera.');console.error(e)}

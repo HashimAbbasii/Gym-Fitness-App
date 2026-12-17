@@ -1,4 +1,4 @@
-import {additions} from '../web/library.mjs';
+import {additions} from './original-library.mjs';
 // id, name, group, view, landmarks, rest, active, cue
 export const moves=[
  ['curl','Bicep curl','Arms','Side',[11,13,15],145,65,'Keep your upper arm in view'],
@@ -50,3 +50,4 @@ export class SetTracker{
   return false;
  }
 }
+
