@@ -3,7 +3,9 @@ import argparse, time
 from coach import mp, np, cv2, MODEL, Counter, angle, EDGES
 from feedback import Cue,draw
 
-def stream(video,exercise,headless):
+def stream(video,exercise,headless,voice=False):
+    from voice import Voice
+    speaker=Voice() if voice else None
     cap=cv2.VideoCapture(video)
     fps=cap.get(cv2.CAP_PROP_FPS)
     if not cap.isOpened() or not fps:
@@ -42,6 +44,13 @@ def stream(video,exercise,headless):
             reps.step(t,x)
             seen+=int(x is not None)
             info=cue.update(t,xy,valid,side or 0,angle)
+            if speaker:
+                key=speaker.choose(t,exercise,info[0],reps.count)
+                if key:
+                    if headless:
+                        print(round(t,2),key)
+                    else:
+                        speaker.play(key)
             reviews+=int(info[0]=="review")
             height=min(780,round(800*h/w))
             width=round(height*w/h)
@@ -70,4 +79,5 @@ if __name__=="__main__":
     cli.add_argument("video")
     cli.add_argument("exercise",choices=["pushup","curl"])
     cli.add_argument("--headless",action="store_true")
+    cli.add_argument("--voice",action="store_true")
     stream(**vars(cli.parse_args()))
