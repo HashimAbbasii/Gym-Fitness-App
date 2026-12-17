@@ -21,7 +21,17 @@ def get(row):
     if not url.startswith('https://media.musclewiki.com/'):return
     code=subprocess.run(['curl.exe','-fsSL','--max-time','85','--retry','1',url,'-o',str(out)+'.part']).returncode
     if not code:Path(str(out)+'.part').replace(out)
-    else:print(key,code,flush=True)
+    else:
+        sex=key.split('_')[-1]
+        for i in dict(skull=[-711,-721],pullover=[-659,-611],incline_press=[-1321,-1280],bench=[-1155]).get(row['id'],[]):
+            alt=db[abs(i)]
+            new=(alt.get(sex+'_side_exercise_video') or '').split('#')[0]
+            if not new.startswith('https://media.musclewiki.com/'):continue
+            if subprocess.run(['curl.exe','-fsSL','--max-time','35',new,'-o',str(out)+'.part']).returncode==0:
+                Path(str(out)+'.part').replace(out)
+                row.update(url=new,source=alt['exercise'],exact=False)
+                break
+previous={r['key']:r for r in json.loads((root/'sources.json').read_text())} if (root/'sources.json').exists() else {}
 rows=[]
 for sex in ['male','female']:
     for m in moves:
@@ -30,6 +40,8 @@ for sex in ['male','female']:
         view=m['view'].lower()
         url=item.get(f'{sex}_{view}_exercise_video') or ''
         rows.append(dict(key=m['id']+'_'+sex,id=m['id'],name=m['name'],source=item['exercise'],exact=i>0,url=url.split('#')[0]))
-(root/'sources.json').write_text(json.dumps(rows,indent=2))
+rows=[previous.get(r['key'],r) if (root/(r['key']+'.mp4')).exists() else r for r in rows]
 with concurrent.futures.ThreadPoolExecutor(6) as pool:list(pool.map(get,rows))
 print(len(list(root.glob('*_*.mp4'))),'downloaded')
+
+(root/'sources.json').write_text(json.dumps(rows,indent=2))

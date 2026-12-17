@@ -28,7 +28,7 @@ def extract(row):
             t=round((n-1)*1000/fps)
             small=cv2.resize(frame,(round(w*512/max(w,h)),round(h*512/max(w,h))))
             im=mp.Image(image_format=mp.ImageFormat.SRGB,data=cv2.cvtColor(small,cv2.COLOR_BGR2RGB))
-            pose=detector.detect_for_video(im,t).landmarks
+            pose=detector.detect_for_video(im,t).pose_landmarks
             pts=[[round(p.x,4),round(p.y,4),round(p.visibility,3)] for p in pose[0]] if pose else []
             frames.append([t,pts])
     cap.release()
@@ -37,3 +37,4 @@ def extract(row):
         print(name,len(frames),flush=True)
 rows=json.loads((root/'sources.json').read_text())
 with ThreadPoolExecutor(3) as pool:list(pool.map(extract,rows))
+
