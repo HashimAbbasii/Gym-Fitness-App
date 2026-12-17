@@ -4,3 +4,13 @@
 @media(max-height:730px){main{gap:8px;padding:8px 12px}#stats{padding:8px 0}#feedback{padding:9px 12px}#hero{min-height:305px}footer button{height:49px}}
 @media(orientation:landscape) and (max-height:600px){main{max-width:100%;display:grid;grid-template-columns:1.6fr 1fr;grid-template-rows:40px 1fr 1fr 56px}#hero{grid-column:1;grid-row:1/5}#stats b{font-size:25px}#choose{font-size:28px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+dialog{padding-top:0;overscroll-behavior:contain}
+dialog header{height:64px;background:#181920;position:sticky;top:0;z-index:3}
+#list{padding:0}.filters{position:sticky;top:63px;background:#181920;z-index:2;padding-bottom:10px;border-bottom:1px solid #39393e}
+.filtersRow{display:flex;gap:8px;margin:8px 0}
+.filters input,.filters select{background:#262733;border:1px solid #383948;color:#fff;border-radius:12px;padding:10px;width:100%;font:14px DM}
+.filters select{width:49%;font-size:13px}.filters input::placeholder{color:#b8b7ca}
+.results{padding:6px 0 15px}.exercise{padding:10px 0;gap:10px}.exercise span{flex:1}.exercise span small{display:block;margin-top:3px;font-size:10px}.exercise canvas{position:static;width:50px;height:50px;background:linear-gradient(140deg,#363347,#232330);border-radius:14px;z-index:auto}
+.exercise.selected canvas{outline:1px solid var(--lime)}.exercise>small{color:#b8b6bf;white-space:nowrap;font-size:10px}
+#title{font-size:clamp(24px,8vw,39px)}
+@media(orientation:landscape) and (max-height:600px){.filters,dialog header{position:static}}

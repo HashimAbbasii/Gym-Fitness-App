@@ -1,3 +1,4 @@
+import {library} from './picker.mjs';
 import {moves,readPose,SetTracker} from './engine.mjs';
 import {preview,overlay} from './art.mjs';
 const $=id=>document.getElementById(id),video=document.querySelector('video'),canvas=document.querySelector('canvas'),dialog=document.querySelector('dialog');
@@ -27,8 +28,7 @@ function item(title,meta,action,active=false){
 }
 $('close').onclick=()=>dialog.close();
 $('library').onclick=$('choose').onclick=()=>{
- sheet('12 exercises');
- for(const m of moves)item(m.name,m.view+(m.beta?' · Beta':''),()=>{pick(m);dialog.close()},move===m)
+ sheet('Exercise library');library(dialog,move,pick)
 };
 $('history').onclick=()=>{
  sheet('Recent sets');
@@ -97,7 +97,7 @@ function hit(){
 }
 function draw(t){
  requestAnimationFrame(draw);
- if(document.hidden||t-lastDraw<33)return;
+ if(dialog.open||document.hidden||t-lastDraw<33)return;
  lastDraw=t;
  if(mode==='idle'||mode==='loading'){preview(canvas,reduced?1:t/1000,move.id);return}
  if(mode==='ready'){
