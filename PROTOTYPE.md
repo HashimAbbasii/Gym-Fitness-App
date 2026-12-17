@@ -34,3 +34,14 @@ counter added after inspecting clips. Neither certifies form. A red ring indicat
 at least 0.3 s of apparent upper arm deviation from torso or body line deviation
 of 30 degrees or more. Green means under 20 degrees. These are unvalidated
 2D heuristics and are sensitive to camera perspective. Amber includes unknowns.
+
+## Cycle review
+Run python -m unittest test_cycles, then python coach.py --reuse and python pilot.py.
+Each output video has a matching .quality.json. Coverage is a fraction of frames.
+A partial cycle leaves the open position, crosses the midpoint between angle
+thresholds and returns after at least 0.3 s without reaching the bent threshold.
+A gap over 0.45 s cancels a pending cycle. Shorter dropouts can be bridged.
+An attempt still open at clip end is reported separately. Durations cover
+threshold crossings only. For shoulder estimates the minimum is normalized
+height, not degrees. Partial totals are suppressed in that mode.
+These thresholds describe observed movement and cannot certify correct form.
