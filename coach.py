@@ -2,6 +2,7 @@
 import argparse, csv, json, math
 from pathlib import Path
 import cv2
+from recognition import recognize
 from cycles import Counter
 from performance import report as performance_report
 from feedback import Cue, draw
@@ -55,6 +56,12 @@ def analyze(path,exercise,reuse=False):
     v=cv2.VideoCapture(str(path))
     fps=v.get(cv2.CAP_PROP_FPS)
     w,h=[int(v.get(k)) for k in (cv2.CAP_PROP_FRAME_WIDTH,cv2.CAP_PROP_FRAME_HEIGHT)]
+    if not exercise:
+        decision=recognize(poses,w,h)
+        if not decision["exercise"]:
+            v.release()
+            return dict(video=path.name,**decision,action="Specify --exercise or record a clearer side view")
+        exercise=decision["exercise"]
     counter=Counter(exercise)
     cue=Cue(exercise)
     extra=80
@@ -160,8 +167,6 @@ if __name__=="__main__":
     cli.add_argument("--reuse",action="store_true")
     args=cli.parse_args()
     if args.video:
-        if not args.exercise:
-            cli.error("--exercise required")
         print(analyze(args.video,args.exercise,args.reuse))
     else:
         reports=[]
