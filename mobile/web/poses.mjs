@@ -31,14 +31,14 @@ export function rig(id,t){
   if(id==='press'){dx=42-28*k;upper=pi;lower=pi}
   if(id==='squat'){thigh=.08+1.25*k;shin=-.09-.3*k;upper=1.6-.35*k;lower=2.3}
   if(id==='lunge'){
-   thigh=d===1?.83+.57*k:-.28+.23*k;
+   thigh=d===1?.36+1.04*k:-.28+.23*k;
    shin=d===1?-.08:-1.02-.5*k;
   }
   if(id==='extension'){thigh=pi/2;shin=k*1.54}
   if(id==='pushup'){
    upper=-.13-.8*k;lower=.1+.48*k;thigh=shin=-tilt;
   }else if(floor){
-   thigh=id==='leg'?pi/2+k*1.18:2.45-.35*(id==='bridge'?k:0);
+   thigh=id==='leg'?pi/2+k*1.40:2.45-.35*(id==='bridge'?k:0);
    shin=id==='leg'?thigh:.75;upper=lower=id==='situp'?2.85-k:pi/2;
   }
   let elbow=limb(shoulder,49,upper,d*dx);
@@ -47,5 +47,5 @@ export function rig(id,t){
   const knee=limb(hip,60,thigh,d*8), ankle=limb(knee,55,shin,d*4);
   return {shoulder,elbow,wrist,hip,knee,ankle,foot:limb(ankle,20,shin+1.3)}
  }
- return {spine,side,floor,weights:['curl','triceps','press','front','lateral'].includes(id)}
+ return {spine,side,floor,base:id==='extension'?'seat':null,weights:['curl','triceps','press','front','lateral'].includes(id)}
 }
