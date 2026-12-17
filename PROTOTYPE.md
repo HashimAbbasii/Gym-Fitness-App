@@ -1,0 +1,36 @@
+# Offline pose prototype
+
+Open Start-AI.cmd and run python coach.py. Use --reuse to render from cached
+landmarks. Run python coach.py --video "D:\clips\example.mp4" --exercise squat
+for your own clip. Use unique file stems because repeat analysis replaces outputs.
+The exercise must be specified. Only situp and squat were tested on videos.
+Use a fixed camera and a single person in side view with all joints visible.
+
+Data in D:\AI_Datasets\RepCount comes from the EveryShotCounts repository:
+https://github.com/sinhasaptarshi/EveryShotCounts/tree/main/data
+(test2315.mp4, test2021.mp4), labels in datasets/repcount/test_with_fps.csv
+saved as test.csv. Evaluation only. Commercial rights not verified.
+
+Results are silent MP4 overlays, CSV per frame, NumPy arrays [frame,33,(x,y,visibility)]
+with zero rows for missed poses, and evaluation.json for the two samples.
+Angles are 2D interior angles in degrees on the most visible side.
+Blank fields mean missing landmarks. No form or safety assessment.
+Squats with poor knee coverage use normalized shoulder height if travel is large
+enough. This assumes a stationary view and may count camera movement.
+Full-clip side selection and percentiles require offline processing.
+These clips informed development. Counts are not an independent accuracy estimate.
+
+## ExercisePilot
+Run python pilot.py, then python verify_feedback.py. For streaming playback use
+python live.py D:\AI_Datasets\ExercisePilot\curl_A.mp4 curl
+or python live.py D:\AI_Datasets\ExercisePilot\pushup_A.mp4 pushup
+Add --headless for throughput. Streaming locks the first visible arm, unlike batch.
+Samples from DataGod9000/AI-Bicep-Curls-Trainer and LaCodeXman/Pushup-form-analysis
+are mapped in D:\AI_Datasets\ExercisePilot\sources.txt. Exclude pushup_B (duplicate).
+Manual review at about 4 fps suggests 3 curl_A cycles, roughly 14 curl_B attempts
+and about 10 pushup dips including cut edges. Not verified labels.
+REPS uses the original elbow thresholds. MOVES is a wider 110/140 degree cycle
+counter added after inspecting clips. Neither certifies form. A red ring indicates
+at least 0.3 s of apparent upper arm deviation from torso or body line deviation
+of 30 degrees or more. Green means under 20 degrees. These are unvalidated
+2D heuristics and are sensitive to camera perspective. Amber includes unknowns.
