@@ -70,3 +70,60 @@ def trend(quality, reps, deliberate=False):
     status="possible_fatigue" if max(tail)<=.85*baseline else "no_sustained_slowdown"
     return dict(status=status,baseline_deg_s=baseline,last_two_deg_s=tail,
                 slowdown_pct=round(100*(1-median(tail)/baseline),1))
+
+
+def recommend(quality, analysis, kg=None, rir=None, pain=None, lighter=None):
+    """User-entered external load and available equipment only."""
+    import math
+    if pain is True:
+        return dict(action="stop_and_seek_guidance")
+    if kg is None or rir is None or pain is None:
+        return dict(action="ask_for_load_rir_and_pain")
+    if not math.isfinite(kg) or kg<0 or type(rir) is not int or rir<0:
+        raise ValueError("Use nonnegative kg and whole reps in reserve")
+    if lighter is not None and not 0<lighter<kg:
+        raise ValueError("Available lighter load must be positive and below current kg")
+    if not kg:
+        return dict(action="bodyweight_no_load_advice")
+    if quality["estimated"] or quality["tracking_gaps"] or quality["angle_coverage"]<.9:
+        return dict(action="recheck_camera")
+    if quality.get("review_frames") or quality["partial"]:
+        return dict(action="review_movement_before_loading")
+    if analysis["status"]=="unknown":
+        return dict(action="insufficient_evidence",reason=analysis["reason"])
+    if rir<=1 and analysis["status"]=="possible_fatigue":
+        return dict(action="consider_lighter_after_rest",current_kg=kg,available_kg=lighter)
+    if rir<=1 or analysis["status"]=="possible_fatigue":
+        return dict(action="rest_and_reassess")
+    return dict(action="no_increase_suggested",current_kg=kg)
+
+
+def report(base, quality, deliberate=False, **inputs):
+    import json
+    reps=breakdown(base.with_suffix(".csv"),quality)
+    analysis=trend(quality,reps,deliberate)
+    result=dict(exercise=quality["exercise"],reps=reps,trend=analysis,
+                load=recommend(quality,analysis,**inputs))
+    if not inputs and not deliberate:
+        base.with_suffix(".performance.json").write_text(json.dumps(result,indent=2))
+    return result
+
+
+if __name__=="__main__":
+    import argparse, json
+    from pathlib import Path
+    parser=argparse.ArgumentParser()
+    parser.add_argument("quality",type=Path)
+    parser.add_argument("--kg",type=float)
+    parser.add_argument("--lighter",type=float)
+    parser.add_argument("--rir",type=int)
+    parser.add_argument("--pain",choices=["yes","no"])
+    parser.add_argument("--deliberate",action="store_true")
+    args=parser.parse_args()
+    quality=json.loads(args.quality.read_text())
+    base=args.quality.with_suffix("").with_suffix("")
+    options={}
+    if any(x is not None for x in (args.kg,args.rir,args.pain,args.lighter)):
+        options=dict(kg=args.kg,rir=args.rir,lighter=args.lighter,
+                     pain=None if args.pain is None else args.pain=="yes")
+    print(json.dumps(report(base,quality,args.deliberate,**options),indent=2))

@@ -34,3 +34,25 @@ class TrendTests(unittest.TestCase):
         self.assertEqual(trend(self.q,self.rows)["reason"],"range_changed")
         self.q["estimated"]=True
         self.assertEqual(trend(self.q,self.rows)["reason"],"tracking")
+
+
+from performance import recommend
+
+
+class LoadTests(unittest.TestCase):
+    def setUp(self):
+        self.q=dict(estimated=False,angle_coverage=1,tracking_gaps=0,partial=0)
+        self.slow={"status":"possible_fatigue"}
+
+    def test_guardrails(self):
+        self.assertEqual(recommend(self.q,self.slow,pain=True)["action"],"stop_and_seek_guidance")
+        self.assertTrue(recommend(self.q,self.slow)["action"].startswith("ask"))
+        self.assertEqual(recommend(self.q,self.slow,0,0,False)["action"],"bodyweight_no_load_advice")
+        with self.assertRaises(ValueError):
+            recommend(self.q,self.slow,10,0,False,12)
+
+    def test_load(self):
+        self.assertEqual(recommend(self.q,self.slow,10,1,False,8)["available_kg"],8)
+        self.assertEqual(recommend(self.q,self.slow,10,4,False)["action"],"rest_and_reassess")
+        self.q["review_frames"]=4
+        self.assertEqual(recommend(self.q,self.slow,10,1,False)["action"],"review_movement_before_loading")

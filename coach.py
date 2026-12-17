@@ -3,6 +3,7 @@ import argparse, csv, json, math
 from pathlib import Path
 import cv2
 from cycles import Counter
+from performance import report as performance_report
 from feedback import Cue, draw
 import mediapipe as mp
 import numpy as np
@@ -146,8 +147,9 @@ def analyze(path,exercise,reuse=False):
     quality=counter.summary(fallback)
     quality.update(angle_coverage=round(len(values)/len(poses),4),
                    signal_coverage=round(signal_frames/len(poses),4),
-                   exercise=exercise,source=source,reps=counter.count)
+                   exercise=exercise,source=source,reps=counter.count,review_frames=reviews)
     base.with_suffix(".quality.json").write_text(json.dumps(quality,indent=2))
+    performance_report(base,quality)
     return dict(video=path.name,exercise=exercise,reps=counter.count,events=counter.events,
                 motions=motion.count if exercise in ("curl","pushup") else None,review_frames=reviews,signal=source,signal_frames=signal_frames,angle_frames=len(values),frames=len(poses),angle_range=[min(values),max(values)] if values else [])
 
