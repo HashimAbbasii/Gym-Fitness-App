@@ -1,0 +1,122 @@
+import {moves,readPose,SetTracker} from './engine.mjs';
+import {preview,overlay} from './art.mjs';
+const $=id=>document.getElementById(id),video=document.querySelector('video'),canvas=document.querySelector('canvas'),dialog=document.querySelector('dialog');
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const text=(id,value)=>{if($(id).textContent!==value)$(id).textContent=value};
+let move=moves[0],detector,stream,front=true,mode='idle',tracker,origin,epoch=0,lastVideo=-1,lastDraw=0,lastTick=-1,records=[];
+try{records=JSON.parse(localStorage.tempo||'[]')}catch{}
+for(let i=0;i<6;i++){
+ const bar=document.createElement('b');bar.style.animationDelay=-i*.29+'s';$('wave').append(bar)
+}
+function pick(m){
+ move=m;text('title',m.name);text('group',m.group.toUpperCase()+'  /  '+m.view.toUpperCase()+' VIEW'+(m.beta?'  ·  BETA':''));
+ text('hint',m.cue);text('joint',({13:'ELBOW',11:'SHOULDER',23:'HIP',25:'KNEE'})[m.ids[1]]);
+ text('message','Position your phone for a '+m.view.toLowerCase()+' view');
+ text('count','00');text('angle','—');text('time','00:00');
+}
+function sheet(title){
+ text('heading',title);$('list').replaceChildren();dialog.showModal()
+}
+function item(title,meta,action,active=false){
+ const row=document.createElement(action?'button':'div');
+ row.className='item'+(active?' selected':'');
+ for(const [tag,value] of [['span',title],['small',meta]]){
+  const el=document.createElement(tag);el.textContent=value;row.append(el)
+ }
+ if(action)row.onclick=action;$('list').append(row)
+}
+$('close').onclick=()=>dialog.close();
+$('library').onclick=$('choose').onclick=()=>{
+ sheet('12 exercises');
+ for(const m of moves)item(m.name,m.view+(m.beta?' · Beta':''),()=>{pick(m);dialog.close()},move===m)
+};
+$('history').onclick=()=>{
+ sheet('Recent sets');
+ if(!records.length)item('No completed sets yet','');
+ for(const r of records)item(r.name+' · '+r.count+' reps',r.time+' · '+r.date);
+ if(records.length)item('Clear local history','Delete',()=>{if(confirm('Delete saved sets?')){records=[];localStorage.removeItem('tempo');dialog.close()}})
+};
+function state(next){
+ mode=next;
+ for(const id of ['choose','history','library','flip'])$(id).disabled=next!=='idle';
+ $('start').classList.toggle('stop',next==='live');
+ text('start',({idle:'Start camera  →',live:'Finish set  ■',loading:'Cancel',ready:'Cancel'})[next]);
+ text('status',({idle:'●  PREVIEW',live:'●  LIVE',loading:'●  LOADING',ready:'●  GET READY'})[next])
+}
+function stop(save=false){
+ epoch++;video.srcObject?.getTracks().forEach(track=>track.stop());video.srcObject=null;
+ stream=null;
+ if(save&&mode==='live'){
+  const r={name:move.name,count:tracker.events.length,time:$('time').textContent,date:new Date().toLocaleDateString()};
+  records.unshift(r);records.length=Math.min(records.length,30);
+  try{localStorage.tempo=JSON.stringify(records)}catch{}
+  text('message','Set complete · '+r.count+' reps in '+r.time)
+ }else text('message','Camera stopped');
+ state('idle');text('angle','—');lastDraw=0
+}
+window.releaseCamera=()=>{if(mode!=='idle')stop()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)window.releaseCamera()});
+window.onpagehide=window.releaseCamera;
+$('flip').onclick=()=>{front=!front;text('message',(front?'Front':'Rear')+' camera selected')};
+async function model(){
+ const {FilesetResolver,PoseLandmarker}=await import('./vision_bundle.mjs');
+ const wasm=await FilesetResolver.forVisionTasks(new URL('./wasm',location.href).href);
+ return PoseLandmarker.createFromOptions(wasm,{baseOptions:{modelAssetPath:new URL('./pose.task',location.href).href},runningMode:'VIDEO',numPoses:1})
+}
+let loading;
+async function start(){
+ const id=++epoch;state('loading');pick(move);text('message','Preparing on-device tracking…');
+ try{
+  if(!navigator.mediaDevices?.getUserMedia)throw Error('Camera unavailable. Update Android System WebView.');
+  loading??=model().catch(e=>{loading=null;throw e});
+  detector=await loading;
+  if(id!==epoch)return;
+  const camera=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:front?'user':'environment'},width:{ideal:720},height:{ideal:1280}}});
+  if(id!==epoch){camera.getTracks().forEach(track=>track.stop());return}
+  stream=camera;const track=camera.getVideoTracks()[0];
+  track.onended=()=>{if(id===epoch)stop()};
+  const actual=track.getSettings().facingMode;
+  if(actual)front=actual==='user';
+  video.classList.toggle('mirror',front);video.srcObject=stream;await video.play();
+  if(id!==epoch)return;
+  origin=performance.now()+3000;tracker=new SetTracker(move);lastVideo=-1;state('ready')
+ }catch(e){
+  if(id!==epoch)return;
+  stop();text('message',e.name==='NotAllowedError'?'Allow camera in Android settings, then retry.':e.name==='NotFoundError'?'No camera found. Try the other lens.':e.message);
+  console.error(e)
+ }
+}
+$('start').onclick=()=>mode==='idle'?start():stop(mode==='live');
+function hit(){
+ text('count',String(tracker.events.length).padStart(2,'0'));
+ if(reduced)return;
+ const b=$('burst');text('burst','+1 REP');
+ b.animate([{opacity:0,transform:'translateY(30px) scale(.5)'},{opacity:1,offset:.2},{opacity:1,offset:.65},{opacity:0,transform:'translateY(-44px) scale(1.2)'}],{duration:950,fill:'forwards'});
+ $('count').animate([{transform:'scale(1.65)'},{transform:'scale(1)'}],{duration:440});
+ $('hero').animate([{boxShadow:'inset 0 0 42px #ceff5470'},{boxShadow:'none'}],{duration:600})
+}
+function draw(t){
+ requestAnimationFrame(draw);
+ if(document.hidden||t-lastDraw<33)return;
+ lastDraw=t;
+ if(mode==='idle'||mode==='loading'){preview(canvas,reduced?0:t/1000);return}
+ if(mode==='ready'){
+  if(t<origin){text('message','Starting in '+Math.ceil((origin-t)/1000)+' · '+move.view+' view');stageClear();return}
+  state('live')
+ }
+ const seconds=Math.floor((t-origin)/1000);
+ text('time',[Math.floor(seconds/60),seconds%60].map(n=>String(n).padStart(2,'0')).join(':'));
+ if(video.readyState<2||lastVideo===video.currentTime)return;
+ lastVideo=video.currentTime;
+ try{
+  lastTick=Math.max(lastTick+1,Math.floor(t));
+  const pts=detector.detectForVideo(video,lastTick).landmarks[0];
+  const p=readPose(pts,move,video.videoWidth,video.videoHeight,tracker.side);
+  if(tracker.step(t,p))hit();
+  overlay(canvas,video,pts,p?move.ids[1]+p.side:null,front,t/1000);
+  text('angle',p?Math.round(p.angle)+'°':'—');
+  text('message',!p?'Tracking paused · '+move.cue:tracker.phase==='ready'?'Show the starting position':tracker.phase==='active'?'Return to your starting position':move.cue)
+ }catch(e){stop();text('message','Tracking interrupted. Restart camera.');console.error(e)}
+}
+function stageClear(){canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height)}
+pick(move);requestAnimationFrame(draw);
