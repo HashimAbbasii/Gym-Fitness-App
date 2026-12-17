@@ -3,7 +3,7 @@
 Open Start-AI.cmd and run python coach.py. Use --reuse to render from cached
 landmarks. Run python coach.py --video "D:\clips\example.mp4" --exercise squat
 for your own clip. Use unique file stems because repeat analysis replaces outputs.
-The exercise must be specified. Only situp and squat were tested on videos.
+For offline auto selection omit --exercise. Use a manual override when uncertain.
 Use a fixed camera and a single person in side view with all joints visible.
 
 Data in D:\AI_Datasets\RepCount comes from the EveryShotCounts repository:
@@ -65,3 +65,20 @@ Requires five complete reps, angle coverage >=90%, comparable spans (+/-20%),
 no partial cycles, gaps, or review flags in the measured windows.
 These are prototype heuristics. Split sets before analysis. Rest, camera motion
 and tempo changes can confound results. No fatigue or load labels were available.
+
+## Automatic offline recognition and optional English speech
+
+    python coach.py --video D:\AI_Datasets\Recognition\f.mp4
+    python validate_recognition.py
+    python live.py D:\AI_Datasets\ExercisePilot\curl_B.mp4 curl --voice
+
+Offline mode uses one pose sequence and expects one exercise per clip.
+Unknown results request an explicit exercise. A single match can still be wrong.
+The six local clips and sources.txt live in D:\AI_Datasets\Recognition.
+Validation compares manually reviewed exercise types only. The two squat clips
+yielded one correct match and one abstention, both push-ups and one curl matched.
+The edited montage was rejected separately. No new sit-up or reference rep counts.
+Do not redistribute these samples without checking permissions.
+Run build_voice.ps1 with Windows PowerShell to regenerate the local WAVs.
+Live playback needs curl or pushup selected. Add --headless to log cues silently.
+The five-second cooldown applies across all cue types.
