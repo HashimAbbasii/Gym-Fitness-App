@@ -1,10 +1,10 @@
 'use strict';
 const $=id=>document.getElementById(id), video=document.querySelector('video');
 const lime='#ceff54',violet='#c1a5ff', names={curl:'Bicep curls',squat:'Squats',situp:'Sit-ups',pushup:'Push-ups'};
-const time=s=>'00:'+String(Math.floor(s||0)).padStart(2,'0');
+const time=s=>s>=60?'01:00':'00:'+String(Math.floor(s||0)).padStart(2,'0');
 const deg=x=>x===''?'–':Math.round(x)+'°';
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let session,currentURL,version=0,overlay=true,spoken=false,lastCue=-10,lastFrame=-1,key;
+let speedMode=false,session,currentURL,version=0,overlay=true,spoken=false,lastCue=-10,lastFrame=-1,key;
 const set=(id,text)=>{if($(id).textContent!==String(text)) $(id).textContent=text};
 for(let i=0;i<6;i++){
   const bar=document.createElement('b');bar.style.animationDelay=(-i*.29)+'s';$('wave').append(bar);
@@ -28,6 +28,9 @@ function load(data,blob){
   video.pause();if(currentURL)URL.revokeObjectURL(currentURL);
   currentURL=URL.createObjectURL(blob);
   session=data;lastFrame=-1;lastCue=-10;
+  if($('sample').value!=='custom')$('sample').querySelector('[value=custom]')?.remove();
+  document.querySelector('.muted').style.visibility='visible';
+  speedMode=false;set('mode','Rep speed ↗');
   const q=data.quality,p=data.performance;
   key=q.estimated?'shoulder_height':q.source;
   set('chartTitle',q.estimated?'Shoulder height':key[0].toUpperCase()+key.slice(1)+' angle');
@@ -36,6 +39,7 @@ function load(data,blob){
   const speeds=p.reps.filter(r=>r.metrics).map(r=>r.metrics.speed_deg_s);
   set('speed',speeds.length?Math.round(speeds.reduce((a,b)=>a+b)/speeds.length)+'°/s':'–');
   const t=p.trend;
+  $('mode').hidden=!speeds.length;
   set('trend',q.estimated?'* Shoulder estimate · Knees out of view':t.status==='possible_fatigue'?
     '↘  '+t.slowdown_pct+'% slower · Possible fatigue':t.status==='no_sustained_slowdown'?
     'No sustained slowdown detected':t.reason==='need_five_complete_reps'?'Speed trend needs 5 full reps':'Speed trend unavailable · Check visibility and range');
@@ -58,6 +62,15 @@ function skeleton(idx,row){
   const scale=Math.min(w/video.videoWidth,h/video.videoHeight);
   const W=video.videoWidth*scale,H=video.videoHeight*scale;
   const points=session.points[idx].map(([x,y,v])=>v>.45&&x>=0&&x<=1&&y>=0&&y<=1?[(w-W)/2+x*W,(h-H)/2+y*H]:null);
+  if(!reduced&&key!=='shoulder_height'){
+    const joint=({elbow:13,knee:25,hip:23}[key]+Number(row.side==='right'))-11;
+    for(let k=1;k<=14&&idx>=k;k++){
+      const [x,y,v]=session.points[idx-k][joint];
+      if(v<.55||x<0||x>1||y<0||y>1)break;
+      c.fillStyle='rgba(206,255,84,'+((15-k)*.036)+')';
+      c.beginPath();c.arc((w-W)/2+x*W,(h-H)/2+y*H,5-k*.27,0,7);c.fill();
+    }
+  }
   c.lineCap='round';c.lineWidth=w<500?2:3;c.strokeStyle=lime;c.shadowColor='#94e800';c.shadowBlur=6;
   for(const [a,b] of links){
     const A=points[a-11],B=points[b-11];if(!A||!B)continue;
@@ -79,6 +92,21 @@ function skeleton(idx,row){
 }
 function plot(i){
   const [c,w,h]=canvas('graph'),frames=session.frames;
+  if(speedMode){
+    const reps=session.performance.reps;
+    const max=Math.max(...reps.map(r=>r.metrics?.speed_deg_s||0),1);
+    const step=w/reps.length;
+    const active=Math.max(0,reps.findLastIndex(r=>r.start<=video.currentTime));
+    reps.forEach((r,n)=>{
+      const high=(h-32)*(r.metrics?.speed_deg_s||0)/max;
+      const bar=Math.min(step*.7,58);
+      c.fillStyle=n===active?lime:n<active?violet:'#555062';
+      c.beginPath();c.roundRect(step*(n+.5)-bar/2,h-high-20,bar,high,4);c.fill();
+      c.font='12px DM';c.textAlign='center';if(step>22)c.fillText(n+1,step*(n+.5),h-3)
+    });
+    const v=reps[active]?.metrics?.speed_deg_s;
+    set('degrees',v?v+'°/s':'–');return;
+  }
   const x=n=>w*n/(frames.length-1), y=r=>h-8-Math.max(0,Math.min(1,+r.signal/(session.quality.estimated?1:180)))*(h-16);
   c.strokeStyle='#36383f';c.setLineDash([4,5]);
   for(const level of [.2,.5,.8]){c.beginPath();c.moveTo(0,h*level);c.lineTo(w,h*level);c.stroke()}
@@ -105,6 +133,11 @@ function tick(){
   const row=frames[lo],q=session.quality;
   $('seek').value=ratio*1000;$('seek').style.setProperty('--pct',ratio*100+'%');
   set('clock',time(t)+' / '+time(video.duration));
+  if(Number(row.reps)>Number($('reps').textContent)&&!reduced&&!video.paused){
+    const hit=document.createElement('div');hit.className='hit';hit.textContent='+1 REP';
+    $('stage').append(hit);hit.onanimationend=()=>hit.remove();
+    document.querySelector('.ring').animate([{filter:'drop-shadow(0 0 16px #ceff5480)'},{filter:'none'}],{duration:850});
+  }
   if($('reps').textContent!==row.reps&&!reduced)$('reps').animate([{transform:'scale(1.3)',color:lime},{transform:'scale(1)'}],{duration:420});
   set('reps',row.reps);$('arc').style.strokeDashoffset=100-100*row.reps/Math.max(q.reps,1);
   for(const k of ['elbow','hip','knee'])set(k,deg(row[k]));
@@ -132,7 +165,21 @@ $('voice').onclick=()=>{
   spoken=!spoken;$('voice').setAttribute('aria-pressed',spoken);set('voice',spoken?'Voice on':'Voice off');
   speechSynthesis.cancel();if(spoken)speechSynthesis.speak(new SpeechSynthesisUtterance('Voice coaching on'));
 };
-$('graph').onclick=e=>video.currentTime=video.duration*e.offsetX/$('graph').clientWidth;
+$('mode').onclick=()=>{
+  speedMode=!speedMode;
+  set('mode',speedMode?'Angle ↗':'Rep speed ↗');
+  set('chartTitle',speedMode?'Rep speed':key[0].toUpperCase()+key.slice(1)+' angle');
+  document.querySelector('.muted').style.visibility=speedMode?'hidden':'visible';
+  lastFrame=-1;
+  if(!reduced)$('graph').animate([{transform:'scaleY(.12)',opacity:.3},{transform:'scaleY(1)',opacity:1}],{duration:460,easing:'ease-out'});
+};
+$('graph').onclick=e=>{
+  const f=e.offsetX/$('graph').clientWidth;
+  if(speedMode){
+    const reps=session.performance.reps;
+    video.currentTime=reps[Math.min(reps.length-1,Math.floor(f*reps.length))].start;
+  }else video.currentTime=video.duration*f;
+};
 $('seek').oninput=e=>video.currentTime=video.duration*e.target.value/1000;
 $('sample').onchange=sample;
 new ResizeObserver(()=>lastFrame=-1).observe($('stage'));
