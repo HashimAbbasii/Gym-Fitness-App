@@ -49,4 +49,24 @@ chest('knee_push','Knee push-up',['E',145,112],'plank',k=>({y:84+20*k,tilt:60+18
 chest('close_push','Close-grip push-up',['E',145,112],'plank',k=>({y:76+28*k,tilt:70+14*k,u:-12-56*k,f:8+30*k,uw:-12,fw:-13,q:-70-14*k,s:-70-14*k}));
 
 export const additions=rows;
+
+const legs=(...args)=>add('Legs',...args);
+const squat=k=>({y:14+49*k,z:-37*k,tilt:29*k,q:5+73*k,s:-5-17*k});
+legs('goblet','Goblet squat',K,'stand',k=>({...squat(k),u:19-22*k,f:150-22*k,uw:-13,fw:-28}),'single');
+legs('back_squat','Barbell back squat',K,'stand',k=>({...squat(k),u:-19-29*k,f:151-29*k,uw:20}),'rack');
+legs('db_squat','Dumbbell squat',K,'stand',k=>({...squat(k),tilt:17*k,u:6,f:9}),'db');
+legs('chair','Chair squat',K,'stand',k=>({...squat(k),y:14+54*k,z:-49*k,q:5+80*k,s:-5-5*k,u:12+73*k,f:20+69*k}),'chair');
+legs('overhead','Overhead squat',K,'stand',k=>({...squat(k),u:180,f:180,uw:12,fw:10}),'bar');
+legs('wall','Wall squat',K,'stand',k=>({y:22+52*k,z:-48,q:32+58*k,s:19-19*k,u:90,f:92}),'wall');
+legs('deadlift','Dumbbell deadlift',H,'stand',k=>({y:14+30*k,z:-32*k,tilt:57*k,q:6+50*k,s:-5-13*k,u:3,f:5}),'db');
+legs('hamstring','Standing leg curl',['K',150,100],'stand',(k,d)=>({s:d===1?-4-105*k:-4,u:33,f:109})); 
+legs('seated_curl','Seated leg curl',['K',154,105],'seat',k=>({s:88-96*k,u:5,f:55}),'roller');
+legs('kick','Standing kickback',['H',158,141],'stand',(k,d)=>({tilt:8,q:d===1?-55*k:2,s:d===1?-6-55*k:-2,u:48,f:83}));
+const core=(...args)=>add('Core',...args);
+core('kneelift','Standing knee drive',H,'stand',(k,d)=>({q:d===1?5+104*k:3,s:d===1?-4+15*k:-5,u:25,f:150}));
+core('tuck','Seated knee tuck',['H',108,65],'longseat',k=>({tilt:-35+18*k,q:93+48*k,s:80-64*k,u:-29,f:-14}));
+core('reverse','Reverse crunch',['H',110,66],'back',k=>({y:116-11*k,tilt:-90-8*k,q:164+49*k,s:75+49*k,u:90,f:90}));
+core('climber','Mountain climber',H,'plank',(k,d)=>({tilt:74,y:83,u:0,f:5,q:d===1?-74+123*k:-74,s:d===1?-74+13*k:-74}));
+core('knees','Lying knee tuck',['H',146,82],'back',k=>({q:100+98*k,s:81-21*k,u:90,f:91}));
+core('vup','V-up',['H',145,87],'back',k=>({tilt:-84+53*k,q:96+51*k,s:93+51*k,u:253-100*k,f:250-105*k}));
 export const presets=new Map(rows.map(m=>[m.id,m]));

@@ -12,4 +12,4 @@ for(const m of moves){
  assert.equal(run([b,b,a,a]),0);
  assert.equal(readPose([],m,640,480,null),undefined);
 }
-console.log('12 presets passed full cycle, tracking loss, partial start and missing pose checks')
+console.log(moves.length,'presets passed full cycle, tracking loss, partial start and missing pose checks')

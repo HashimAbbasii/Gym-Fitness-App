@@ -1,3 +1,4 @@
+import {additions} from './library.mjs';
 // id, name, group, view, landmarks, rest, active, cue
 export const moves=[
  ['curl','Bicep curl','Arms','Side',[11,13,15],145,65,'Keep your upper arm in view'],
@@ -12,7 +13,7 @@ export const moves=[
  ['extension','Knee extension','Legs','Side',[23,25,27],108,154,'Start seated with knee bent'],
  ['triceps','Triceps extension','Arms','Side',[11,13,15],155,82,'Keep the full overhead arm visible'],
  ['leg','Lying leg raise','Core','Side',[11,23,25],150,110,'Show your torso and legs']
-].map(([id,name,group,view,ids,rest,active,cue],i)=>({id,name,group,view,ids,rest,active,cue,beta:i>=4}));
+].map(([id,name,group,view,ids,rest,active,cue],i)=>({id,name,group,view,ids,rest,active,cue,beta:i>=4})).concat(additions);
 
 export function readPose(points,move,w,h,locked){
  const point=i=>points?.[i];

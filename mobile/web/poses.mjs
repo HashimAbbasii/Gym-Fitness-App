@@ -1,5 +1,8 @@
+import {presets} from './library.mjs';
+import {buildRig} from './rig.mjs';
 // Root at pelvis. +y points down, +z points forward. Angles in radians.
 export function rig(id,t){
+ if(presets.has(id))return buildRig(presets.get(id),t);
  const k=(1-Math.cos(t*2.55))/2, pi=Math.PI;
  const floor=['bridge','leg','situp','pushup'].includes(id);
  let root=[0,14,0],tilt=.02;
