@@ -1,9 +1,102 @@
 {
- "press":[2,2],"lateral":[3,2],"front":[2,2],"lunge":[3,3],
- "leg":[3,2],"barcurl":[2,2],"kickback":[3,3],"pushdown":[2,3],
- "seat_press":[2,3],"seat_raise":[2,2],"bar_front":[2,2],"upright":[2,2],
- "goodmorning":[2,2],"rdl":[2,3],"floor_press":[2,3],
- "knee_push":[4,3],"goblet":[2,4],"back_squat":[2,2],
- "db_squat":[2,2],"chair":[2,2],"wall":[0,0],
- "close_push":[3,2],"deadlift":[2,2],"knees":[4,3]
+ "press": [
+  2,
+  2
+ ],
+ "lateral": [
+  3,
+  2
+ ],
+ "front": [
+  2,
+  2
+ ],
+ "lunge": [
+  3,
+  3
+ ],
+ "leg": [
+  2,
+  2
+ ],
+ "barcurl": [
+  2,
+  2
+ ],
+ "kickback": [
+  4,
+  3
+ ],
+ "pushdown": [
+  3,
+  3
+ ],
+ "seat_press": [
+  2,
+  3
+ ],
+ "seat_raise": [
+  2,
+  3
+ ],
+ "bar_front": [
+  2,
+  2
+ ],
+ "upright": [
+  2,
+  2
+ ],
+ "goodmorning": [
+  2,
+  2
+ ],
+ "rdl": [
+  1,
+  1
+ ],
+ "floor_press": [
+  2,
+  3
+ ],
+ "knee_push": [
+  4,
+  3
+ ],
+ "goblet": [
+  2,
+  4
+ ],
+ "back_squat": [
+  2,
+  2
+ ],
+ "db_squat": [
+  2,
+  2
+ ],
+ "chair": [
+  2,
+  2
+ ],
+ "wall": [
+  0,
+  0
+ ],
+ "close_push": [
+  3,
+  2
+ ],
+ "deadlift": [
+  2,
+  2
+ ],
+ "knees": [
+  3,
+  2
+ ],
+ "hamstring": [
+  5,
+  5
+ ]
 }
