@@ -45,3 +45,28 @@ def breakdown(path, quality):
                            review=any(r["feedback"]=="review" for r in window),
                            metrics=measure(window)))
     return result
+
+
+def trend(quality, reps, deliberate=False):
+    """Experimental within-set comparison. Never infer fatigue from tempo alone."""
+    def skip(reason):
+        return {"status":"unknown","reason":reason}
+    if deliberate:
+        return skip("intentional_tempo")
+    if quality["estimated"] or quality["angle_coverage"] < .9 or quality["tracking_gaps"]:
+        return skip("tracking")
+    if len(reps)<5:
+        return skip("need_five_complete_reps")
+    if any(not r["metrics"] for r in reps):
+        return skip("incomplete_signal")
+    if any(r["review"] for r in reps) or quality["partial"]:
+        return skip("inconsistent_movement")
+    data=[r["metrics"] for r in reps]
+    baseline=median(m["speed_deg_s"] for m in data[:3])
+    span=median(m["span_deg"] for m in data[:3])
+    if baseline<=0 or span<=0 or any(abs(m["span_deg"]/span-1)>.20 for m in data):
+        return skip("range_changed")
+    tail=[m["speed_deg_s"] for m in data[-2:]]
+    status="possible_fatigue" if max(tail)<=.85*baseline else "no_sustained_slowdown"
+    return dict(status=status,baseline_deg_s=baseline,last_two_deg_s=tail,
+                slowdown_pct=round(100*(1-median(tail)/baseline),1))
