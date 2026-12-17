@@ -82,3 +82,16 @@ Do not redistribute these samples without checking permissions.
 Run build_voice.ps1 with Windows PowerShell to regenerate the local WAVs.
 Live playback needs curl or pushup selected. Add --headless to log cues silently.
 The five-second cooldown applies across all cue types.
+
+## Tempo dashboard
+Open Dashboard.cmd on the configured Windows PC. This starts trainer.py
+on http://127.0.0.1:8741 or opens the running dashboard. Close the server
+process to stop it. The five demo videos and reports live on D outside Git.
+Use a modern Chromium browser. Choose a demo or upload a single H.264 MP4
+(maximum 80 MiB, 60 seconds, 1080p, 3600 frames). One analysis runs at a time.
+The temporary copy is removed after processing. Selecting another demo leaves
+the uploaded session. Playback is synchronized to precomputed poses.
+The ring shows progress through the recorded set. Summary values describe the
+entire clip. Click the angle plot or a speed bar to seek. Voice is optional
+and uses browser speech synthesis. Reduced motion disables autoplay and
+decorative animations. There is no webcam capture or mobile build here.
