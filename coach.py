@@ -2,6 +2,7 @@
 import argparse, csv, json, math
 from pathlib import Path
 import cv2
+from cycles import Counter
 from feedback import Cue, draw
 import mediapipe as mp
 import numpy as np
@@ -45,30 +46,6 @@ def extract(path, cache):
     np.save(cache,np.array(poses))
     return np.array(poses)
 
-class Counter:
-    def __init__(self, exercise):
-        self.low,self.high = {"squat":(110,155),"situp":(75,115),"pushup":(105,150),"curl":(65,145)}[exercise]
-        self.phase = "WAIT"
-        self.count = 0
-        self.last = -10
-        self.value = None
-        self.events = []
-
-    def step(self,t,x):
-        if t-self.last > .45:
-            self.phase,self.value = "WAIT",None
-        if x is None:
-            return
-        self.last = t
-        self.value = x if self.value is None else .5*(x+self.value)
-        if self.value >= self.high:
-            if self.phase == "BENT" and t-self.start >= .15:
-                self.count += 1
-                self.events.append(round(t,2))
-            self.phase = "OPEN"
-        elif self.value <= self.low and self.phase == "OPEN":
-            self.phase,self.start = "BENT",t
-
 def analyze(path,exercise,reuse=False):
     OUT.mkdir(exist_ok=True,parents=True)
     base=OUT/path.stem
@@ -79,13 +56,15 @@ def analyze(path,exercise,reuse=False):
     w,h=[int(v.get(k)) for k in (cv2.CAP_PROP_FRAME_WIDTH,cv2.CAP_PROP_FRAME_HEIGHT)]
     counter=Counter(exercise)
     cue=Cue(exercise)
-    extra=40 if exercise in ('pushup','curl') else 0
+    extra=80
     motion=Counter(exercise)
     motion.low,motion.high=(110,140)
     reviews=0
     key={"squat":"knee","situp":"hip","curl":"elbow","pushup":"elbow"}[exercise]
-    side=max((0,1),key=lambda i:np.mean(poses[:,np.array(JOINTS[key])+i,2]))
     reliable=(poses[:,:,2]>.45)&(poses[:,:,:2]>=0).all(2)&(poses[:,:,:2]<=1).all(2)
+    side=max((0,1),key=lambda i: (
+        reliable[:,np.array(JOINTS[key])+i].all(1).mean(),
+        np.mean(poses[:,np.array(JOINTS[key])+i,2])))
     fallback=False
     if exercise=="squat" and reliable[:,np.array(JOINTS[key])+side].all(1).mean()<.5:
         visible=reliable[:,11:13].all(1)
@@ -151,14 +130,26 @@ def analyze(path,exercise,reuse=False):
             label("    ".join(k.upper()+" "+(str(round(z))+" deg" if z is not None else "--") for k,z in angles.items()),(24,height+76),size=.56)
             if feedback:
                 draw(canvas,feedback,coords)
-                label("MOVES %02d"%motion.count,(610,height+105),size=.52)
+                label("MOVES %02d"%motion.count,(610,height+112),size=.52)
+            if fallback:
+                note="Estimate only  /  Keep knees and ankles in frame"
+            elif x is None:
+                note="Tracking lost  /  Show the full "+key+" movement"
+            else:
+                note=f"Partial cycles  {counter.partial}     /     Tracking gaps  {counter.gaps}"
+            label(note,(24,height+112),size=.51)
             writer.write(canvas)
             if n==len(poses)//2:
                 cv2.imwrite(str(base.with_suffix(".jpg")),canvas)
     writer.release()
     v.release()
+    quality=counter.summary(fallback)
+    quality.update(angle_coverage=round(len(values)/len(poses),4),
+                   signal_coverage=round(signal_frames/len(poses),4),
+                   exercise=exercise,source=source,reps=counter.count)
+    base.with_suffix(".quality.json").write_text(json.dumps(quality,indent=2))
     return dict(video=path.name,exercise=exercise,reps=counter.count,events=counter.events,
-                motions=motion.count if extra else None,review_frames=reviews,signal=source,signal_frames=signal_frames,angle_frames=len(values),frames=len(poses),angle_range=[min(values),max(values)] if values else [])
+                motions=motion.count if exercise in ("curl","pushup") else None,review_frames=reviews,signal=source,signal_frames=signal_frames,angle_frames=len(values),frames=len(poses),angle_range=[min(values),max(values)] if values else [])
 
 if __name__=="__main__":
     cli=argparse.ArgumentParser()
