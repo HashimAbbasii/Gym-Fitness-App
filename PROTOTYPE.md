@@ -45,3 +45,23 @@ An attempt still open at clip end is reported separately. Durations cover
 threshold crossings only. For shoulder estimates the minimum is normalized
 height, not degrees. Partial totals are suppressed in that mode.
 These thresholds describe observed movement and cannot certify correct form.
+
+## Post-set movement report
+Each batch run writes .performance.json beside the quality report. Example from Start-AI.cmd:
+
+    python performance.py D:\AI_Datasets\ExercisePilot\results\pushup_A.quality.json --kg 0 --rir 2 --pain no
+
+Use your own inputs for your own set. kg means external load (0 for bodyweight).
+RIR is the number of extra reps you think you could do. Optional --lighter gives
+an available lower load in the same units. Use --deliberate for intentional tempo.
+Personal inputs print to console only. No automatic increase or inferred equipment.
+Run python -m unittest test_cycles test_performance to check synthetic cases.
+
+The measured segment starts at the counter midpoint and ends at extension.
+Speed is angular excursion through the turning point divided by elapsed seconds.
+It is not bar speed. The first three median and final two speeds are compared
+within one uninterrupted set. Both final speeds must drop at least 15%.
+Requires five complete reps, angle coverage >=90%, comparable spans (+/-20%),
+no partial cycles, gaps, or review flags in the measured windows.
+These are prototype heuristics. Split sets before analysis. Rest, camera motion
+and tempo changes can confound results. No fatigue or load labels were available.
