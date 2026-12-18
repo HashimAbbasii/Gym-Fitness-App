@@ -46,3 +46,20 @@ if(!process.argv.includes('--dev'))fs.writeFileSync(root+'comparison04.json',JSO
 
 for(const r of rows)if(r.label!=null&&(r.label!==r.after.count||r.before.count!==r.after.count))
  console.log(r.key,r.label,r.before.count,'->',r.after.count,r.after.coverage,r.after.range.join('-'));
+if(!process.argv.includes('--dev')){
+ const scored=rows.filter(r=>r.label!=null);
+ const report=['# Android rep replay 0.4','',
+ 'Counts are visually annotated tuning results. They measure whole-clip rep totals only. These clips were used to adjust the counter. Fresh phone footage is needed to estimate generalization.','',
+ 'Replayed '+new Set(rows.map(r=>r.key)).size+' unique recordings including short GIFs. Scored '+scored.length+' clips covering '+new Set(scored.map(r=>r.id)).size+' presets. Other clips have no reference count.','',
+ '| Group | Version | Correct totals | Mean absolute error (reps) |','|---|---|---:|---:|'];
+ for(const [name,set] of [['All',scored],['Matching movement',scored.filter(r=>r.exact)],['Proxy',scored.filter(r=>!r.exact)]]){
+  for(const k of ['before','after']){
+   const hits=set.filter(r=>r[k].count===r.label).length;
+   const error=set.reduce((n,r)=>n+Math.abs(r[k].count-r.label),0);
+   report.push('| '+[name,k==='before'?'0.3':'0.4',hits+'/'+set.length,(error/set.length).toFixed(2)].join(' | ')+' |');
+  }
+ }
+ report.push('','[Video reference index](videos.md)','','| Clip | Match | Reference | 0.3 | 0.4 | Visible frames (%) |','|---|---|---:|---:|---:|---:|');
+ for(const r of scored)report.push('| '+[r.key,r.exact?'yes':'proxy',r.label,r.before.count,r.after.count,r.after.coverage].join(' | ')+' |');
+ fs.writeFileSync(new URL('./replay04.md',import.meta.url),report.join('\n')+'\n');
+}
