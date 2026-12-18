@@ -51,23 +51,28 @@ export function trainer({records,work,history,browse}){
  function plan(){
   const done=records().filter(r=>r.date===today()&&r.count>0);
   const list=goals[profile.goal][2].split(' ').map(find);
-  const finished=m=>done.some(r=>r.name===m.name);
-  return {done,list,finished,next:list.find(m=>!finished(m))};
+  const progress=m=>{
+   const sets=done.filter(r=>r.name===m.name);
+   return {reps:sets.reduce((n,r)=>n+r.count,0),target:sets[0]?.goal||12};
+  };
+  const finished=m=>progress(m).reps>=progress(m).target;
+  return {done,list,finished,progress,next:list.find(m=>!finished(m))};
  }
  function open(m){show('work','');work(m)}
  function dashboard(){
-  const {done,list,finished,next}=plan(),[focus,name]=goals[profile.goal];
+  const {done,list,finished,progress,next}=plan(),[focus,name]=goals[profile.goal];
   const total=done.reduce((n,r)=>n+r.count,0);
-  const mins=Math.round(done.reduce((n,r)=>{const [m,s]=r.time.split(':').map(Number);return n+m*60+s},0)/60);
+  const seconds=done.reduce((n,r)=>{const [m,s]=r.time.split(':').map(Number);return n+m*60+s},0);
+  const duration=[Math.floor(seconds/60),seconds%60].map(n=>String(n).padStart(2,'0')).join(':');
   const current=next||list[0];
   const equipment=profile.goal===0||profile.goal===3?'Bodyweight':'Dumbbells';
   show('dashboard','<header>'+logo+'<button id="edit">'+profile.kg+' kg &nbsp; · &nbsp; Edit ↗</button></header>'+
    '<div class="intro"><small>'+new Date().toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'}).toUpperCase()+'</small><h1>Today’s training</h1></div>'+
    '<section class="feature"><canvas id="demo"></canvas><div><small>'+focus.toUpperCase()+'</small><h2>'+name+'</h2><p>'+equipment+' · 4 moves</p>'+
-   '<div class="ticks">'+list.map(m=>'<i class="'+(finished(m)?'done':'')+'"></i>').join('')+'</div><button id="train" class="primary">'+(next?(list.some(finished)?'Continue':'Start workout'):'Repeat workout')+' →</button></div></section>'+
-   '<section class="totals">'+[[done.length,'SETS'],[total,'REPS'],[mins,'MINUTES']].map(([v,k])=>'<div><b>'+v+'</b><small>'+k+'</small></div>').join('')+'</section>'+
+   '<div class="ticks">'+list.map(m=>'<i class="'+(finished(m)?'done':'')+'"></i>').join('')+'</div><button id="train" class="primary">'+(next?(list.some(m=>progress(m).reps)?'Continue':'Start workout'):'Repeat workout')+' →</button></div></section>'+
+   '<section class="totals">'+[[done.length,'SETS'],[total,'REPS'],[duration,'SET TIME']].map(([v,k])=>'<div><b>'+v+'</b><small>'+k+'</small></div>').join('')+'</section>'+
    '<div class="planTitle"><h3>'+(next?'Your plan':'Plan complete ✓')+'</h3><button id="all">All exercises ↗</button></div>'+
-   '<section id="queue">'+list.map((m,i)=>'<button class="'+(m===next?'current':'')+'" data-move="'+m.id+'"><i>'+(finished(m)?'✓':'0'+(i+1))+'</i><span>'+m.name+'<p>'+m.group+' · '+m.view+' view</p></span><b>›</b></button>').join('')+'</section>'+
+   '<section id="queue">'+list.map((m,i)=>'<button class="'+(m===next?'current':'')+'" data-move="'+m.id+'"><i>'+(finished(m)?'✓':'0'+(i+1))+'</i><span>'+m.name+'<p>'+m.group+' · '+m.view+' view'+(progress(m).reps?' · '+progress(m).reps+'/'+progress(m).target+' reps':'')+'</p></span><b>›</b></button>').join('')+'</section>'+
    '<nav><button id="recent">Set history ↗</button><button id="free">Free training →</button></nav>');
   $('edit').onclick=setup;$('train').onclick=()=>open(current);
   $('recent').onclick=history;$('free').onclick=()=>open();
@@ -76,10 +81,14 @@ export function trainer({records,work,history,browse}){
   animate(current.id);
  }
  function summary(r){
-  const {next}=plan();
-  show('summary','<header>'+logo+'<button id="backHome">Dashboard</button></header><div class="recap"><small>'+r.name.toUpperCase()+'</small><h1>'+(r.count>=r.goal?'Target hit!':'Set complete')+'</h1><div class="score">'+r.count+'<span> / '+r.goal+' reps</span></div><p>Set time · '+r.time+'</p><div id="rest"></div><h3>'+(next?'Up next · '+next.name:'Today’s plan is complete')+'</h3></div><button id="continue" class="primary">'+(next?'Next exercise':'Back to dashboard')+' →</button><button id="repeat">Repeat this set</button>');
+  const {next,progress,list}=plan();
+  const repeat=next?.name===r.name;
+  const remaining=repeat?progress(next).target-progress(next).reps:0;
+  const alternative=repeat?list.find(m=>m!==next&&progress(m).reps<progress(m).target):null;
+  show('summary','<header>'+logo+'<button id="backHome">Dashboard</button></header><div class="recap"><small>'+r.name.toUpperCase()+'</small><h1>'+(r.count>=r.goal?'Target hit!':r.count?'Set recorded':'No reps detected')+'</h1><div class="score">'+r.count+'<span> / '+r.goal+' reps</span></div><p>Set time · '+r.time+'</p><div id="rest"></div><h3>'+(repeat?remaining+' reps left · '+next.name:next?'Up next · '+next.name:'Today’s plan is complete')+'</h3></div><button id="continue" class="primary">'+(repeat?'Continue exercise':next?'Next exercise':'Back to dashboard')+' →</button><button id="repeat">Repeat this set</button>');
   $('backHome').onclick=dashboard;$('continue').onclick=()=>next?open(next):dashboard();
-  $('repeat').onclick=()=>open();
+  if(repeat)$('repeat').textContent=alternative?'Skip to '+alternative.name:'Back to dashboard';
+  $('repeat').onclick=()=>repeat?(alternative?open(alternative):dashboard()):open();
   const end=Date.now()+60000;
   function tick(){
    const sec=Math.max(0,Math.ceil((end-Date.now())/1000));

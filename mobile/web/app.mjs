@@ -88,14 +88,16 @@ function state(next){
 function stop(save=false){
  epoch++;video.srcObject?.getTracks().forEach(track=>track.stop());video.srcObject=null;
  stream=null;
+ let result;
  if(save&&mode==='live'){
   const r={goal,name:move.name,count:tracker.events.length,time:$('time').textContent,date:new Date().toLocaleDateString()};
-  records.unshift(r);records.length=Math.min(records.length,30);
+  result=r;
+  if(r.count){records.unshift(r);records.length=Math.min(records.length,100)}
   try{localStorage.tempo=JSON.stringify(records)}catch{}
   text('message','Set complete · '+r.count+' reps in '+r.time)
  }else text('message','Camera stopped');
  state('idle');text('angle','—');lastDraw=0;
- if(save)coach.summary(records[0]);
+ if(result)coach.summary(result);
 }
 window.releaseCamera=()=>{if(mode!=='idle')stop()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)window.releaseCamera()});
