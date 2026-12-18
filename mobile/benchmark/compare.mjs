@@ -19,10 +19,10 @@ function run(engine,clip,row){
  for(const [t,pts] of clip.frames){
   const p=engine.readPose(pts.map(([x,y,visibility])=>({x,y,visibility})),move,clip.w,clip.h,track.side);
   track.step(t,p);
-  if(p){valid++;range.push(p.angle)}
+  if(p){valid++;if(p.angle!=null)range.push(p.angle)}
  }
  return {count:track.events.length,coverage:Math.round(100*valid/clip.frames.length),
-   range:valid?[Math.round(Math.min(...range)),Math.round(Math.max(...range))]:[]};
+   range:range.length?[Math.round(Math.min(...range)),Math.round(Math.max(...range))]:[]};
 }
 const external={bench:4,seat_press:6,barcurl:7,back_squat:5,cable_row:5,pushdown:6,pulldown:5,db_row:9};
 const rows=[];

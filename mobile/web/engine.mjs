@@ -28,9 +28,20 @@ function torsoRatio(points,w,h){
 
 export function readPose(points,move,w,h,locked){
  const point=i=>points?.[i];
+ const visible=p=>p&&p.visibility>.55&&p.x>0&&p.x<1&&p.y>0&&p.y<1;
  const choices=[0,1].map(side=>{
+   let travel,kind;
    const joints=move.ids.map(id=>point(id+side));
-   if(!joints.every(p=>p&&p.visibility>.55&&p.x>0&&p.x<1&&p.y>0&&p.y<1))return null;
+   if(move.id==='goblet'&&[point(11+side),...joints.slice(0,2)].every(visible)){
+    const [hip,knee,ankle]=joints,shoulder=point(11+side);
+    const length=Math.hypot((shoulder.x-hip.x)*w/h,shoulder.y-hip.y);
+    if(length>.1&&hip.y>shoulder.y){
+     kind='HIP';
+     travel=(.62-(knee.y-hip.y)/length)/.29;
+     if(!visible(ankle))return {side,travel,kind,angle:null,score:0};
+    }
+   }
+   if(!joints.every(visible))return null;
    const [a,b,c]=joints;
    const ray=p=>[(p.x-b.x)*w,(p.y-b.y)*h];
    const [x,y]=ray(a),[u,v]=ray(c);
@@ -40,24 +51,43 @@ export function readPose(points,move,w,h,locked){
    // hip height above the visible ankle as a separate travel estimate.
    const front=move.id==='chair'?torsoRatio(points,w,h):null;
    const height=front!=null&&front>=.55&&front<=2.2&&c.y>a.y?c.y-a.y:null;
-   return {side,ratio,height,angle:Math.abs(Math.atan2(x*v-y*u,x*u+y*v)*180/Math.PI),score:Math.min(...joints.map(p=>p.visibility))};
+
+   if(move.id==='bench'&&[11,12,15,16].map(point).every(visible)){
+    const span=Math.abs(point(11).x-point(12).x)*w/h;
+    if(span>.30&&Math.abs(point(11).y-point(12).y)<span*.35){
+     // In a head-on close-up both wrists move with the bar.
+     travel=((point(11).y+point(12).y-point(15).y-point(16).y)/(2*span)+.1)/.48;
+     kind='WRIST';
+    }
+   }
+   if(move.id==='hamstring'&&[23,24,25,26,27,28].map(point).every(visible)){
+    const thigh=Math.max(point(25).y-point(23).y,point(26).y-point(24).y);
+    if(thigh>.09){
+     travel=(Math.abs(point(27).y-point(28).y)/thigh-.52)/.48;
+     kind='HEEL';
+    }
+   }
+   return {side,ratio,height,travel,kind,angle:Math.abs(Math.atan2(x*v-y*u,x*u+y*v)*180/Math.PI),score:Math.min(...joints.map(p=>p.visibility))};
  });
  return locked==null?choices.filter(Boolean).sort((a,b)=>b.score-a.score)[0]:choices[locked];
 }
 
 export class SetTracker{
  constructor(move){this.move=move;this.events=[];this.reset()}
- reset(){this.height=null;this.reverse=null;this.torso=null;this.estimate=false;this.phase='ready';this.side=null;this.last=-1000;this.value=null;this.started=null}
+ reset(){this.kind=null;this.signal=null;this.height=null;this.reverse=null;this.torso=null;this.estimate=false;this.phase='ready';this.side=null;this.last=-1000;this.value=null;this.started=null}
  step(t,p){
   if(t-this.last>450)this.reset();
   if(!p||this.side!=null&&p.side!==this.side)return false;
+  if(this.kind&&this.kind!==p.kind)return false;
+  if(!this.kind&&p.kind&&this.side!=null&&(p.kind==='WRIST'||p.angle==null))this.reset();
   const dt=t-this.last;
   this.side=p.side;this.last=t;
   // Time-based smoothing so slower devices preserve short movements.
   const alpha=1-Math.exp(-dt/(this.move.id==='jack'?30:59));
-  this.value=this.value==null?p.angle:this.value+alpha*(p.angle-this.value);
+  if(p.angle!=null)this.value=this.value==null?p.angle:this.value+alpha*(p.angle-this.value);
   const {rest,active}=this.move;
-  let progress=(this.value-rest)/(active-rest);
+  if(p.angle==null&&p.travel==null)return false;
+  let progress=p.angle==null?p.travel:(this.value-rest)/(active-rest);
   if(p.ratio!=null&&p.ratio>=1.15&&p.ratio<2.1&&this.value>=rest&&this.torso===null)
    this.torso=p.ratio;
   if(this.torso!==null){
@@ -71,6 +101,13 @@ export class SetTracker{
    if(p.height==null){this.reset();return false}
    this.estimate=true;
    progress=(.90-p.height/this.height)/.14;
+  }
+  if(this.reverse===null&&p.travel!=null)this.kind=p.kind;
+  if(this.kind){
+   if(p.travel==null){this.reset();return false}
+   this.signal=this.signal==null?p.travel:this.signal+alpha*(p.travel-this.signal);
+   progress=this.signal;
+   this.estimate=true;
   }
   // Anchor each uninterrupted set to its first observed endpoint.
   if(this.reverse===null && (progress<=0||progress>=1))this.reverse=progress>=1;
