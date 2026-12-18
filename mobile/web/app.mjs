@@ -118,7 +118,7 @@ function draw(t){
   const p=readPose(pts,move,video.videoWidth,video.videoHeight,tracker.side);
   if(tracker.step(t,p))hit();
   overlay(canvas,video,pts,p?move.ids[1]+p.side:null,front,t/1000);
-  text('status',tracker.kind?tracker.kind+' EST.':tracker.height!=null?'HIP EST.':tracker.estimate?'●  TORSO EST.':'●  LIVE');
+  text('status',subject.lost?'PAUSED':tracker.kind?tracker.kind+' EST.':tracker.height!=null?'HIP EST.':tracker.estimate?'●  TORSO EST.':subject.locked?'●  LOCKED':'●  LIVE');
   text('angle',p?.angle!=null?Math.round(p.angle)+'°':'—');
   const missing=move.ids.filter(i=>![i,i+1].some(j=>pts?.[j]?.visibility>.55&&pts[j].x>0&&pts[j].x<1&&pts[j].y>0&&pts[j].y<1));
   const jointNames={11:'shoulder',13:'elbow',15:'wrist',23:'hip',25:'knee',27:'ankle'};

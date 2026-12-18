@@ -53,6 +53,17 @@ export function readPose(points,move,w,h,locked){
    const front=move.id==='chair'?torsoRatio(points,w,h):null;
    const height=front!=null&&front>=.55&&front<=2.2&&c.y>a.y?c.y-a.y:null;
 
+   // Foreshortening can hide shoulder rotation. Compare wrist elevation
+   // with the projected torso on the same side, independent of zoom.
+   if(['front','upright'].includes(move.id)&&[11,15,23].every(i=>visible(point(i+side)))){
+    const shoulder=point(11+side),wrist=point(15+side),hip=point(23+side);
+    const torso=hip.y-shoulder.y;
+    if(torso>.13){
+     const level=(wrist.y-shoulder.y)/torso;
+     travel=move.id==='front'?(.78-level)/.63:(.96-level)/.34;
+     kind='WRIST';
+    }
+   }
    if(move.id==='bench'&&[11,12,15,16].map(point).every(visible)){
     const span=Math.abs(point(11).x-point(12).x)*w/h;
     if(span>.30&&Math.abs(point(11).y-point(12).y)<span*.35){

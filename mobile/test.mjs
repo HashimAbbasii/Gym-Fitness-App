@@ -85,3 +85,18 @@ for(let i=1;i<10;i++){
  assert.ok(value<=0&&value>=-10);
 }
 console.log('Tap selection, loss handling and bounded temporal inference passed');
+assert.equal(manual.select(1600,[main,person(.49,.25)],640,480),undefined);
+assert.equal(manual.select(2700,[edge],640,480),undefined);
+assert.equal(manual.lost,true);
+for(const id of ['front','upright']){
+ const m=moves.find(m=>m.id===id),s=new SetTracker(m);
+ const pts=[];
+ for(const [i,x,y] of [[11,.4,.3],[13,.46,.43],[15,.5,.6],[23,.4,.6]])pts[i]={x,y,visibility:1};
+ for(const [i,y] of [.6,.6,.42,.30,.30,.30,.40,.6,.6].entries()){
+  pts[15].y=y;
+  const p=readPose(pts,m,640,480,s.side);
+  assert.equal(p.kind,'WRIST');
+  s.step(120*i,p);
+ }
+ assert.equal(s.events.length,1);
+}

@@ -28,7 +28,7 @@ for(const r of rows){
  console.log(r.key,r.id,r.label,r.before,r.track,r.after,r.valid);
 }
 const scored=rows.filter(r=>r.label!=null);
-const report=['# '+(test?'New recordings':'Development recordings'),'',
+const report=['# '+(test?'New recordings after tuning (in-sample)':'Development recordings'),'',
  'Whole-clip totals with manual estimates. Input comes from two-pose sampling at about 8 fps. Coverage measures usable landmarks, not identity accuracy. Recordings may share athletes, locations and equipment. Unscored clips remain in the table.','',
  '| Version | Exact totals | Mean absolute error |','|---|---:|---:|'];
 for(const k of ['before','track','after']){
@@ -37,7 +37,7 @@ for(const k of ['before','track','after']){
  console.log(k,count,scored.length,mae.toFixed(2));
  report.push('| '+k+' | '+count+'/'+scored.length+' | '+mae.toFixed(2)+' |');
 }
-report.push('','Before uses 0.6. Track adds velocity prediction. After also enables the temporal model.','',
+report.push('','Before uses 0.6. Track adds velocity prediction. After also enables the temporal model and wrist elevation fallback.','',
  '| Clip | Preset | Reference | Before | Track | After | Coverage % | Note |','|---|---|---:|---:|---:|---:|---:|---|');
 for(const r of rows)report.push('| '+['['+r.key+']('+r.url+')',r.id,r.label??'-',r.before,r.track,r.after,r.valid,r.note||''].join(' | ')+' |');
-fs.writeFileSync(local(test?'fresh07.md':'development07.md'),report.join('\n')+'\n');
+fs.writeFileSync(local(test?'tuned07.md':'development07.md'),report.join('\n')+'\n');

@@ -17,7 +17,7 @@ export class Subject {
   }
   // A peripheral passer-by can temporarily become the only detection.
   // Reject a large jump and reacquire a dominant central torso after loss.
-  let prev=this.last;
+  const prev=this.last;
   this.lost=false;
   if(this.target){
    const {x,y}=this.target;
@@ -38,7 +38,7 @@ export class Subject {
     return nearest.points;
    }
   }
-  if(this.locked&&t-prev.t>1200){this.lost=true;return}
+  if(this.locked&&t-prev.t>=1200){this.lost=true;return}
   const lead=candidates.slice().sort((a,b)=>b.score-a.score)[0];
   this.changed=false;
   if(prev&&t-prev.t<1200){
@@ -53,6 +53,7 @@ export class Subject {
   }
   let best=candidates.sort((a,b)=>b.score-a.score)[0];
   if(!best||best.score<=0)return;
+  if(this.locked&&candidates.length>1&&best.score-candidates[1].score<.12)return;
   if(!this.locked&&prev&&lead!==best&&lead.scale>1.45*best.scale&&Math.abs(lead.x-.5)<.2&&Math.abs(best.x-.5)>.25){
    best=lead;
    this.changed=true;

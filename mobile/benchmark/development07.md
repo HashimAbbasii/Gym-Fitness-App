@@ -8,7 +8,7 @@ Whole-clip totals with manual estimates. Input comes from two-pose sampling at a
 | track | 6/14 | 1.57 |
 | after | 6/14 | 1.43 |
 
-Before uses 0.6. Track adds velocity prediction. After also enables the temporal model.
+Before uses 0.6. Track adds velocity prediction. After also enables the temporal model and wrist elevation fallback.
 
 | Clip | Preset | Reference | Before | Track | After | Coverage % | Note |
 |---|---|---:|---:|---:|---:|---:|---|
