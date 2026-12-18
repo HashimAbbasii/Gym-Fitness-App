@@ -8,8 +8,8 @@ from scipy.ndimage import gaussian_filter1d
 DATA=ROOT.parent/'Beta52'
 BENCH=Path(__file__).resolve().parents[1]/'mobile'/'benchmark'
 
-def extract(path):
-    clip=json.loads(path.read_text())
+def extract(path,stabilize=False):
+    clip=path if isinstance(path,dict) else json.loads(path.read_text())
     last=None
     samples=[]
     for t,p in clip['frames']:
@@ -33,6 +33,8 @@ def extract(path):
     def feat(z):
         z=np.stack(z,1)
         z=gaussian_filter1d(z,.8,axis=0)
+        if stabilize:
+            z-=gaussian_filter1d(z,6,axis=0)
         return features(z)
     def signal(a,b):
         delta=x[:,a,:2]-x[:,b,:2]

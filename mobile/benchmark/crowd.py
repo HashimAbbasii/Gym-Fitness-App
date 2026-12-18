@@ -10,6 +10,12 @@ def extract(row):
     out=root/(name+'.multi.json')
     path=root/(name+'.'+row.get('ext','mp4'))
     if not path.exists() or out.exists():return
+    clip=track_video(path)
+    if clip:
+        out.write_text(json.dumps(clip))
+        print(name,len(clip['frames']),flush=True)
+
+def track_video(path):
     cap=cv2.VideoCapture(str(path))
     fps=cap.get(5)
     if fps<=0:return
@@ -32,10 +38,9 @@ def extract(row):
             pts=[[[round(p.x,4),round(p.y,4),round(p.visibility,3)] for p in person] for person in pose]
             frames.append([t,pts])
     cap.release()
-    if frames:
-        out.write_text(json.dumps(dict(w=w,h=h,frames=frames)))
-        print(name,len(frames),flush=True)
-index=Path(sys.argv[1]) if len(sys.argv)>1 else root/'gym.json'
-rows=json.loads(index.read_text())
-with ThreadPoolExecutor(3) as pool:list(pool.map(extract,rows))
+    if frames:return dict(w=w,h=h,frames=frames)
 
+if __name__=='__main__':
+    index=Path(sys.argv[1]) if len(sys.argv)>1 else root/'gym.json'
+    rows=json.loads(index.read_text())
+    with ThreadPoolExecutor(3) as pool:list(pool.map(extract,rows))
