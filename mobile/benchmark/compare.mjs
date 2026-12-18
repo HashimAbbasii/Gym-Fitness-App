@@ -66,6 +66,14 @@ if(!process.argv.includes('--dev')){
    report.push('| '+[name,next?(k==='before'?'0.4':'0.5'):(k==='before'?'0.3':'0.4'),hits+'/'+set.length,(error/set.length).toFixed(2)].join(' | ')+' |');
   }
  }
+ if(next){
+  report.push('','[MP4 sources and variants](video05.json). The original hamstring references were recounted from video as 4 and 3 instead of 5 and 5 for both columns. This changes the baseline. The new distant bench clip is unscored because the bar is difficult to see. Coverage includes estimated travel when joints are cropped.',
+   '', '## Nine additional movements', '',
+   '| Preset | Video | Reference | 0.4 | 0.5 | Notes |','|---|---|---:|---:|---:|---|');
+  for(const r of scored.filter(r=>extra.some(e=>e.key===r.key)&&!['goblet','hamstring','bench'].includes(r.id)))
+   report.push('| '+[r.id,'['+r.source+']('+r.page+')',r.label,r.before.count,r.after.count,r.variant||''].join(' | ')+' |');
+  report.push('','## All scored clips');
+ }
  report.push('','[Video reference index](videos.md)','','| Clip | Match | Reference | '+(next?'0.4 | 0.5':'0.3 | 0.4')+' | Visible frames (%) |','|---|---|---:|---:|---:|---:|');
  for(const r of scored)report.push('| '+[r.key,r.exact?'yes':'proxy',r.label,r.before.count,r.after.count,r.after.coverage].join(' | ')+' |');
  fs.writeFileSync(new URL(next?'./replay05.md':'./replay04.md',import.meta.url),report.join('\n')+'\n');
