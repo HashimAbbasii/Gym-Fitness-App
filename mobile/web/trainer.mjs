@@ -4,6 +4,7 @@ import {preview} from './art.mjs';
 import {goals,levels,routine,feedback,valid,general} from './plans.mjs';
 import {wizard} from './wizard.mjs';
 import {total as calories,target as budget} from './diary.mjs';
+import {chat} from './chat.mjs';
 import {nutrition} from './nutrition.mjs';
 const day=()=>{const d=new Date();return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000};
 const $=id=>document.getElementById(id);
@@ -55,8 +56,8 @@ export function trainer({records,work,history,browse}){
  }
  function mealsPage(){
   refreshPlan();
-  show('food','<header>'+logo+'<button id="edit">Edit profile ↗</button></header><div class="tabs"><button id="training">Workout</button><button class="on">Nutrition</button></div><div id="food"></div>');
-  $('training').onclick=dashboard;$('edit').onclick=setup;
+  show('food','<header>'+logo+'<button id="edit">Edit profile ↗</button></header><div class="tabs"><button id="training">Workout</button><button class="on">Nutrition</button><button id="askCoach">AI Coach</button></div><div id="food"></div>');
+  $('askCoach').onclick=coachPage;$('training').onclick=dashboard;$('edit').onclick=setup;
   nutrition($('food'),profile,log,day(),vote);
  }
  function plan(){
@@ -78,6 +79,12 @@ export function trainer({records,work,history,browse}){
   }
   show('work','');work(m,target)
  }
+ function coachPage(){
+  show('chat','<header>'+logo+'<button id="backHome">Dashboard</button></header><div class="tabs"><button id="training">Workout</button><button id="nutrition">Nutrition</button><button class="on">AI Coach</button></div><div id="conversation"></div>');
+  $('training').onclick=$('backHome').onclick=dashboard;
+  $('nutrition').onclick=mealsPage;
+  chat($('conversation'),profile,plan(),day());
+ }
  function dashboard(){
   const {done,list,finished,progress,next}=plan(),focus=goals[session.focus],name=session.title;
   const total=done.reduce((n,r)=>n+r.count,0);
@@ -95,7 +102,7 @@ export function trainer({records,work,history,browse}){
   const peak=Math.max(1,...week.map(([,n])=>n));
   const equipment=session.db?'Dumbbells':'Bodyweight';
   show('dashboard','<header>'+logo+'<button id="edit">'+profile.kg+' kg &nbsp; · &nbsp; Edit ↗</button></header>'+
-   '<div class="tabs"><button class="on">Workout</button><button id="nutrition">Nutrition</button></div>'+
+   '<div class="tabs"><button class="on">Workout</button><button id="nutrition">Nutrition</button><button id="askCoach">AI Coach</button></div>'+
    '<div class="intro"><small>'+new Date().toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'}).toUpperCase()+'</small><h1>Today’s training</h1></div>'+
    '<section class="feature"><canvas id="demo"></canvas><div><small>'+focus.toUpperCase()+'</small><h2>'+name+'</h2><p>'+equipment+' · '+list.length+' moves</p>'+
    '<div class="ticks">'+list.map(m=>'<i class="'+(finished(m)?'done':'')+'"></i>').join('')+'</div><button id="train" class="primary">'+(next?(list.some(m=>progress(m).reps)?'Continue':'Start workout'):'Repeat workout')+' →</button></div></section>'+
@@ -109,6 +116,7 @@ export function trainer({records,work,history,browse}){
    '<div class="planTitle"><h3>'+(next?'Your plan':'Plan complete ✓')+'</h3><button id="all">All exercises ↗</button></div>'+
    '<section id="queue">'+list.map((m,i)=>'<button class="'+(m===next?'current':'')+'" data-move="'+m.id+'"><i>'+(finished(m)?'✓':'0'+(i+1))+'</i><span>'+m.name+'<p>'+m.group+' · '+m.view+' view · '+progress(m).reps+'/'+progress(m).target+' reps'+'</p></span><b>›</b></button>').join('')+'</section>'+
    '<nav><button id="recent">Set history ↗</button><button id="free">Free training →</button></nav>');
+  $('askCoach').onclick=coachPage;
   $('fuel').onclick=$('nutrition').onclick=mealsPage;
   $('edit').onclick=setup;$('train').onclick=()=>open(current);
   $('recent').onclick=history;$('free').onclick=()=>open();
@@ -146,7 +154,7 @@ export function trainer({records,work,history,browse}){
  if(valid(profile))dashboard();else setup();
  return {dashboard,summary,back(){
   if(screen==='setup'&&wizardBack())return true;
-  if(screen==='food'||screen==='work'||screen==='summary'||(screen==='setup'&&valid(profile))){dashboard();return true}
+  if(screen==='chat'||screen==='food'||screen==='work'||screen==='summary'||(screen==='setup'&&valid(profile))){dashboard();return true}
   return false;
  },refresh(){if(screen==='dashboard')dashboard()}};
 }

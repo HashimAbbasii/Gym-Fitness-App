@@ -15,7 +15,7 @@ const dir=path.resolve(process.argv[2]||'D:/Development/TempoMobile')+path.sep,r
 
  p.setDefaultTimeout(4000);
  const assert=require('node:assert/strict');
- const shot=async n=>{await p.waitForTimeout(700);await p.screenshot({path:dir+n+'10.png'})};
+ const shot=async n=>{await p.waitForTimeout(700);await p.screenshot({path:dir+n+'11.png'})};
 
  await p.evaluate(()=>localStorage.tempoProfile=JSON.stringify({goal:1,kg:72.5}));await p.reload();
  await p.waitForSelector('#age');assert.equal(await p.inputValue('#kg'),'72.5');
@@ -27,11 +27,25 @@ const dir=path.resolve(process.argv[2]||'D:/Development/TempoMobile')+path.sep,r
  await shot('dashboard');await p.click('#nutrition');await shot('nutrition');
  assert.equal(await p.locator('.meal').count(),4);const h=p.locator('.meal h3').first(),name=await h.innerText();
  await p.locator('.swap').first().click();assert.notEqual(await h.innerText(),name);await p.locator('.like').first().click();
- await p.reload();await p.click('#train');assert.equal(await p.innerText('#goal'),'10');await p.click('#home');
+ await p.click('.journal summary');await p.fill('#budget input','2200');await p.click('#budget button');
+ await p.click('#browseFoods');await p.fill('#query','roti');await p.click('#results button');
+ await p.fill('#grams','80');await shot('portion');await p.click('#add');
+ assert.match(await p.innerText('#consumed'),/216 kcal/i);
+ await p.reload();await p.click('#fuel');assert.match(await p.innerText('#balance'),/1984 left/);
+ await p.click('#logged button');assert.match(await p.innerText('#consumed'),/^0 kcal/i);
+ await p.locator('.recordMeal').first().click();
+ assert.ok(parseInt(await p.innerText('#consumed'))>0);
+ await p.click('#askCoach');await p.locator('.prompts button').first().click();
+ assert.match(await p.innerText('#thread'),/AI offline/);
+ await p.evaluate(()=>window.TempoLocal={ask:(id,msg)=>window.tempoAnswer(id,JSON.parse(msg).messages.at(-1).content)});
+ await p.fill('#chatForm input','<b>My workout</b>');await p.click('#chatForm button');
+ assert.equal(await p.locator('#thread .assistant').last().innerText(),'<b>My workout</b>');
+ await p.reload();await shot('progress');await p.click('#train');assert.equal(await p.innerText('#goal'),'10');await p.click('#home');
  await p.click('#edit');await p.fill('#age','17');await p.click('#save');await p.click('#save');await p.click('#save');await p.click('#nutrition');
  assert.equal(await p.locator('.energy').count(),0);
  await p.click('#edit');await p.fill('#age','27');await p.click('#save');await p.click('#save');await p.click('#save');
  await p.click('#all');await p.locator('.exercise').first().click();
+ assert.equal(await p.locator('#hero video').isVisible(),false);
  await p.click('#rear');assert.equal(await p.getAttribute('#rear','aria-pressed'),'true');
  await p.click('#selfie');await shot('work');
  const gap=()=>p.evaluate(()=>innerHeight-document.querySelector('#start').getBoundingClientRect().bottom);

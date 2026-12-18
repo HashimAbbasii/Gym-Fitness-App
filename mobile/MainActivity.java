@@ -9,6 +9,37 @@ import java.io.*;
 import java.util.Arrays;
 
 public class MainActivity extends Activity {
+    // Only bundled pages are served by this WebView. Never accept a host or URL from JS.
+    public static final class LocalTrainer {
+        @JavascriptInterface public String reply(String payload) {
+            if(payload==null || payload.length()>16000)return "";
+            java.net.HttpURLConnection c=null;
+            try {
+                c=(java.net.HttpURLConnection)new java.net.URL(
+                    "http://127.0.0.1:18765/v1/chat/completions").openConnection(java.net.Proxy.NO_PROXY);
+                c.setConnectTimeout(2500);
+                c.setReadTimeout(90000);
+                c.setInstanceFollowRedirects(false);
+                c.setDoOutput(true);
+                c.setRequestMethod("POST");
+                c.setRequestProperty("Content-Type","application/json");
+                try(OutputStream out=c.getOutputStream()){out.write(payload.getBytes("UTF-8"));}
+                if(c.getResponseCode()!=200)return "";
+                try(Reader r=new InputStreamReader(c.getInputStream(),"UTF-8")){
+                    StringBuilder b=new StringBuilder();
+                    char[] buf=new char[2048];
+                    int n;
+                    while((n=r.read(buf))!=-1){
+                        b.append(buf,0,n);
+                        if(b.length()>65536)return "";
+                    }
+                    return new org.json.JSONObject(b.toString()).getJSONArray("choices")
+                        .getJSONObject(0).getJSONObject("message").getString("content");
+                }
+            } catch(Exception ignored){return "";}
+            finally {if(c!=null)c.disconnect();}
+        }
+    }
     private WebView web;
     private PermissionRequest pending;
     private static final String ORIGIN="https://tempo.invalid";
@@ -68,6 +99,23 @@ public class MainActivity extends Activity {
             }
             @Override public void onPermissionRequestCanceled(PermissionRequest r){if(r==pending)pending=null;}
         });
+        web.addJavascriptInterface(new Object(){
+            final LocalTrainer coach=new LocalTrainer();
+            @JavascriptInterface public void ask(int id,String payload){
+                if(!busy.compareAndSet(false,true)){deliver(id,"");return;}
+                new Thread(()->{
+                    try {deliver(id,coach.reply(payload));}
+                    finally {busy.set(false);}
+                }).start();
+            }
+            final java.util.concurrent.atomic.AtomicBoolean busy=new java.util.concurrent.atomic.AtomicBoolean();
+            private void deliver(int id,String answer){
+                runOnUiThread(()->{
+                    if(!isDestroyed())web.evaluateJavascript("window.tempoAnswer?.("+id+","+
+                        org.json.JSONObject.quote(answer)+")",null);
+                });
+            }
+        },"TempoLocal");
         web.loadUrl(ORIGIN+"/index.html");
     }
     @Override public void onRequestPermissionsResult(int id,String[] names,int[] grants){
