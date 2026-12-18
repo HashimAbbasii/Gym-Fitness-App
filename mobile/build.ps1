@@ -26,16 +26,19 @@ Copy-Item "$vision\vision_bundle.mjs" $assets
 Copy-Item "$vision\wasm" $assets -Recurse
 Copy-Item $Model "$assets\pose.task"
 Copy-Item "$Root/llama.cpp-b5046/LICENSE" "$assets/llama-license.txt"
+Copy-Item "$Root/flite-2.2/COPYING" "$assets/flite-license.txt"
+Copy-Item "$Root/whisper.cpp-1.7.5/LICENSE" "$assets/whisper-license.txt"
+Copy-Item "$Root/whisper-model-license.txt" $assets
 Copy-Item "$Root/qwen-license.txt" "$assets/qwen-license.txt"
 Push-Location $build
 try {
-  Invoke-AndroidTool "$Java\bin\javac.exe" -encoding UTF-8 --release 8 -classpath $Platform -d classes "$PSScriptRoot\MainActivity.java"
+  Invoke-AndroidTool "$Java\bin\javac.exe" -encoding UTF-8 --release 8 -classpath $Platform -d classes "$PSScriptRoot\MainActivity.java" "$PSScriptRoot\Speech.java"
   Invoke-AndroidTool "$Java\bin\jar.exe" cf app.jar -C classes .
   Invoke-AndroidTool "$Tools\d8.bat" --lib $Platform --min-api 26 --output . app.jar
   Invoke-AndroidTool "$Tools\aapt.exe" package -f -M "$PSScriptRoot\AndroidManifest.xml" -S "$PSScriptRoot\res" -I $Platform -A assets -F raw.apk
   Invoke-AndroidTool "$Tools\aapt.exe" add raw.apk classes.dex
   $python="$PSScriptRoot/../.venv/Scripts/python.exe"
-  Invoke-AndroidTool $python "$PSScriptRoot/bundle.py" "$build/raw.apk" "$Root/arm64/libtempo.so" $weights
+  Invoke-AndroidTool $python "$PSScriptRoot/bundle.py" "$build/raw.apk" "$Root/arm64/libtempo.so" $weights "$Root/voice64/libvoice.so" "$Root/ggml-tiny-q5_1.bin"
   Invoke-AndroidTool "$Tools\zipalign.exe" -f 4 raw.apk aligned.apk
   $key="$Root\tempo-debug.jks"
   if(!(Test-Path $key)){

@@ -41,6 +41,7 @@ public class MainActivity extends Activity {
         }
     }
     private WebView web;
+    private Speech speech;
     private PermissionRequest pending;
     private static final String ORIGIN="https://tempo.invalid";
     private boolean active;
@@ -48,6 +49,8 @@ public class MainActivity extends Activity {
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         web=new WebView(this);
+        speech=new Speech(this,web);
+        web.addJavascriptInterface(speech,"TempoVoice");
         web.setBackgroundColor(0xff101114);
         // Resize the WebView itself. Web content can otherwise draw behind
         // navigation controls even when padding is set directly on WebView.
@@ -77,7 +80,7 @@ public class MainActivity extends Activity {
                         name.endsWith(".js")||name.endsWith(".mjs")?"text/javascript":
                         name.endsWith(".css")?"text/css":name.endsWith(".html")?"text/html":
                         name.endsWith(".woff2")?"font/woff2":"application/octet-stream";
-                    if(!name.contains("..")&&!name.endsWith(".gguf"))try{
+                    if(!name.contains("..")&&!name.endsWith(".gguf")&&!name.endsWith(".bin"))try{
                         return new WebResourceResponse(type,type.startsWith("text/")?"UTF-8":null,getAssets().open(name));
                     }catch(IOException ignored){}
                 }
@@ -119,6 +122,7 @@ public class MainActivity extends Activity {
         web.loadUrl(ORIGIN+"/index.html");
     }
     @Override public void onRequestPermissionsResult(int id,String[] names,int[] grants){
+        if(id==8)speech.permission(grants.length>0&&grants[0]==PackageManager.PERMISSION_GRANTED);
         if(id==7&&pending!=null){
             if(grants.length>0&&grants[0]==PackageManager.PERMISSION_GRANTED)
                 pending.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});
@@ -131,8 +135,8 @@ public class MainActivity extends Activity {
             if(!"true".equals(handled))super.onBackPressed();
         });
     }
-    @Override public void onResume(){super.onResume();active=true;web.onResume();}
-    @Override public void onPause(){active=false;web.onPause();super.onPause();}
+    @Override public void onResume(){super.onResume();active=true;speech.resume();web.onResume();}
+    @Override public void onPause(){active=false;speech.pause();web.onPause();super.onPause();}
     @Override public void onStop(){web.evaluateJavascript("window.releaseCamera?.()",null);super.onStop();}
-    @Override public void onDestroy(){web.destroy();super.onDestroy();}
+    @Override public void onDestroy(){speech.destroy();web.destroy();super.onDestroy();}
 }
