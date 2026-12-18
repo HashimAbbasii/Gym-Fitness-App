@@ -43,6 +43,13 @@ export function chat(root,p,plan,day){
  }
  for(const m of history)bubble(m.role,m.content);
  if(!history.length)bubble('assistant','Ready when you are. '+(next?'Your next move is '+next.name+'.':'Your plan is complete.'));
+ function revealReply(){
+  requestAnimationFrame(()=>{
+   if(!thread.isConnected)return;
+   const last=thread.lastElementChild;
+   if(last)last.scrollIntoView({block:'center'});
+  });
+ }
  const prompts=root.querySelectorAll('.prompts button');
  prompts[0].onclick=()=>{input.value='What exercise should I do next?';form.requestSubmit()};
  prompts[1].onclick=()=>{input.value='Summarize my food and calories';form.requestSubmit()};
@@ -52,18 +59,18 @@ export function chat(root,p,plan,day){
   const text=input.value.trim();if(!text||input.disabled)return;
   input.value='';bubble('user',text);
   if(mentionsEnergy(text)){
-   bubble('assistant','Saved food log\n'+energy);form.scrollIntoView({block:'nearest'});return;
+   bubble('assistant','Saved food log\n'+energy);revealReply();return;
   }
   const user={role:'user',content:text};
   const lang=dailyQuestion(text);
   if(lang){
    const content=dailyReply(plan,lang);
    bubble('assistant',content);history.push(user,{role:'assistant',content});history.splice(0,Math.max(0,history.length-12));
-   form.scrollIntoView({block:'nearest'});return;
+   revealReply();return;
   }
   const id=++serial,b=bubble('assistant pending','Thinking on your phone…');
   const controls=[...prompts,...form.elements];controls.forEach(x=>x.disabled=true);
-  form.scrollIntoView({block:'nearest'});
+  revealReply();
   const timer=setTimeout(()=>window.tempoAnswer?.(id,''),240000);
   window.tempoAnswer=(n,answer)=>{
    if(n!==id||!b.isConnected||!b.classList.contains('pending'))return;
@@ -71,11 +78,11 @@ export function chat(root,p,plan,day){
    if(/^\s*(please )?try again[.! ]*$/i.test(answer||''))answer='';
    if(answer?.trim()){
     b.textContent=safeAnswer(answer,energy);
-    form.scrollIntoView({block:'nearest'});
+    revealReply();
     if(b.textContent!==answer)return;
     history.push(user,{role:'assistant',content:answer});history.splice(0,Math.max(0,history.length-12));
    }else b.textContent='AI unavailable · Saved summary\n'+(/food|kcal|calor|khana|diet|meal/i.test(text)?energy:workout);
-   form.scrollIntoView({block:'nearest'});
+   revealReply();
   };
   try{window.TempoLocal.ask(id,payload(context,[...history,user]))}catch{window.tempoAnswer(id,'')}
  };

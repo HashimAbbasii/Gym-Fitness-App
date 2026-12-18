@@ -46,6 +46,7 @@ const dir=path.resolve(process.argv[2]||'D:/Development/TempoMobile')+path.sep,r
  await p.fill('#chatForm input','AJ MUJHE KIA KARNA CHEAYEAH');await p.click('#chatForm button');
  assert.match(await p.locator('#thread .assistant').last().innerText(),/Agle set mein 10 reps/);
  await shot('roman');
+ assert.ok(await p.evaluate(()=>document.querySelector('#thread').lastElementChild.getBoundingClientRect().bottom<=document.querySelector('#chatForm').getBoundingClientRect().top));
  await p.fill('#chatForm input','Tell me about form');await p.click('#chatForm button');
  assert.match(await p.innerText('#thread'),/AI unavailable/);
  await p.locator('.prompts button').nth(1).click();
