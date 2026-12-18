@@ -15,6 +15,7 @@ let goal=12;
 function target(n){
  goal=Math.max(1,Math.min(99,n));text('goal',goal);
  text('repLabel','REPS / '+goal);
+ if(mode==='idle'){try{localStorage.setItem('target-'+move.id,goal)}catch{}}
  $('less').disabled=goal===1;$('more').disabled=goal===99;
 }
 $('less').onclick=()=>target(goal-1);
@@ -34,12 +35,13 @@ $('hero').addEventListener('touchend',e=>{
 });
 function pick(m){
  if(mode==='idle'&&!reduced){
-  for(const el of [canvas,$('headingMove')])el.animate([{opacity:.3,transform:'translateX(15px)'},{opacity:1,transform:'none'}],{duration:320,easing:'ease-out'});
+  for(const el of [canvas,$('headingMove')])el.animate([{opacity:.3,transform:'translateX(9px)'},{opacity:1,transform:'none'}],{duration:320,easing:'ease-out'});
  }
  text('dots',String(moves.indexOf(m)+1).padStart(2,'0')+' / '+moves.length);
  try{localStorage.tempoMove=m.id}catch{}
- if(m!==move||!$('title').textContent){try{target(Number(localStorage.getItem('target-'+m.id))||12)}catch{target(12)}}
- move=m;text('title',m.name);text('group',m.group.toUpperCase()+'  /  '+m.view.toUpperCase()+' VIEW'+(m.beta?'  ·  BETA':''));
+ const changed=m!==move;move=m;
+ if(changed||!$('title').textContent){try{target(Number(localStorage.getItem('target-'+m.id))||12)}catch{target(12)}}
+ $('title').classList.toggle('long',m.name.length>17);text('title',m.name);text('group',m.group.toUpperCase()+'  /  '+m.view.toUpperCase()+' VIEW'+(m.beta?'  ·  BETA':''));
  text('hint',m.cue);text('joint',({13:'ELBOW',11:'SHOULDER',23:'HIP',25:'KNEE'})[m.ids[1]]);
  text('message','Position your phone for a '+m.view.toLowerCase()+' view');
  text('count','00');text('angle','—');text('time','00:00');
@@ -65,11 +67,16 @@ $('history').onclick=()=>{
  for(const r of records)item(r.name+' · '+r.count+(r.goal?'/'+r.goal:'')+' reps',r.time+' · '+r.date);
  if(records.length)item('Clear local history','Delete',()=>{if(confirm('Delete saved sets?')){records=[];localStorage.removeItem('tempo');dialog.close()}})
 };
+function progress(n){
+ const percent=Math.min(100,n/goal*100);
+ $('arc').style.strokeDashoffset=100-percent;
+ text('percent',Math.floor(percent)+'%');
+ document.documentElement.style.setProperty('--progress',percent+'%');
+}
 function state(next){
  mode=next;document.body.dataset.mode=next;
  if(next==='loading'){
-  document.documentElement.style.setProperty('--progress','0%');
-  try{localStorage.setItem('target-'+move.id,goal)}catch{}
+  progress(0);
  }
  if(next!=='ready')text('timer','');
  for(const id of ['choose','history','library','flip'])$(id).disabled=next!=='idle';
@@ -91,7 +98,7 @@ function stop(save=false){
 window.releaseCamera=()=>{if(mode!=='idle')stop()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)window.releaseCamera()});
 window.onpagehide=window.releaseCamera;
-$('flip').onclick=()=>{front=!front;text('lens',front?'Front':'Rear');text('message',(front?'Front':'Rear')+' camera selected')};
+$('flip').onclick=()=>{front=!front;text('lens',front?'Selfie':'Rear');text('message',(front?'Selfie':'Rear')+' camera selected')};
 async function model(){
  const {FilesetResolver,PoseLandmarker}=await import('./vision_bundle.mjs');
  const wasm=await FilesetResolver.forVisionTasks(new URL('./wasm',location.href).href);
@@ -110,7 +117,7 @@ async function start(){
   stream=camera;const track=camera.getVideoTracks()[0];
   track.onended=()=>{if(id===epoch)stop()};
   const actual=track.getSettings().facingMode;
-  if(actual)front=actual==='user';text('lens',front?'Front':'Rear');
+  if(actual)front=actual==='user';text('lens',front?'Selfie':'Rear');
   video.classList.toggle('mirror',front);video.srcObject=stream;await video.play();
   if(id!==epoch)return;
   origin=performance.now()+3000;tracker=new SetTracker(move);subject=new Subject();lastVideo=-1;state('ready')
@@ -123,7 +130,7 @@ async function start(){
 $('start').onclick=()=>mode==='idle'?start():stop(mode==='live');
 function hit(){
  const reps=tracker.events.length;
- document.documentElement.style.setProperty('--progress',Math.min(100,reps/goal*100)+'%');
+ progress(reps);
  if(!reduced)$('count').animate([{transform:'scale(1.3)'},{transform:'scale(1)'}],280);
  text('count',String(tracker.events.length).padStart(2,'0'));
  if(reduced)return;
