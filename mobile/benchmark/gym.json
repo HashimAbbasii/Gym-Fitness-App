@@ -29,8 +29,9 @@
     "view": "side",
     "people": false,
     "partial": false,
-    "label": 4,
-    "split": "dev"
+    "label": null,
+    "split": "dev",
+    "review": "Close review shows setup and bar transfer. Original four-cycle label unreliable."
   },
   {
     "key": "gym106",

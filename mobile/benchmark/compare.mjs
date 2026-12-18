@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 
-import * as current from '../web/engine.mjs';
+import * as current from './v05/engine.mjs';
 import * as v03 from './v03/engine.mjs';
 import * as v04 from './v04/engine.mjs';
 const next=process.argv.includes('--v05');
