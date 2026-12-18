@@ -13,7 +13,15 @@ def fetch(row):
  if dst.exists() and dst.stat().st_size==row['size']:return
  part=dst.with_suffix('.part')
  url='https://huggingface.co/datasets/'+repo+'/resolve/main/'+row['path']+'?download=true'
- subprocess.run(['curl.exe','-fsSL','--retry','4','--speed-limit','1024','--speed-time','60','-C','-',url,'-o',str(part)],check=True)
+ # Limit the request size and retain complete ranges on interrupted connections.
+ while not part.exists() or part.stat().st_size<row['size']:
+  start=part.stat().st_size if part.exists() else 0
+  end=min(start+8*1024**2,row['size'])-1
+  chunk=part.with_suffix('.chunk')
+  subprocess.run(['curl.exe','-fsSL','--retry','4','--max-time','240','-r',f'{start}-{end}',url,'-o',str(chunk)],check=True)
+  if chunk.stat().st_size!=end-start+1:raise ValueError(chunk)
+  with part.open('ab') as out:out.write(chunk.read_bytes())
+  chunk.unlink()
  if part.stat().st_size!=row['size']:raise ValueError((part,part.stat().st_size))
  if 'lfs' in row:
   with part.open('rb') as f:

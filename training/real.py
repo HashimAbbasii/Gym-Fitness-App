@@ -88,6 +88,7 @@ if __name__=='__main__':
             if mae<best:
                 best=mae
                 torch.save(model.state_dict(),ROOT/'counter.pt')
+        if epoch==25:break
         random.shuffle(train)
         opt.zero_grad()
         for i,(_,n,x) in enumerate(train):
