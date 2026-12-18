@@ -24,3 +24,25 @@ function chairCycles(heights){
 assert.equal(chairCycles([.4,.38,.32,.29,.28,.35,.39]),1);
 assert.equal(chairCycles([.4,.38,.33,.32,.33,.35,.39]),0);
 assert.equal(chairCycles([.4,.38,.32,.29,null,.35,.39]),0);
+
+// An ankle outside the frame cannot supply a knee angle.
+const goblet=moves.find(m=>m.id==='goblet');
+const cropped=[];
+for(const [i,y] of [[11,.15],[23,.48],[25,.79]])cropped[i]={x:.5,y,visibility:1};
+const partial=readPose(cropped,goblet,640,480,null);
+assert.equal(partial.kind,'HIP');
+assert.equal(partial.angle,null);
+assert.ok(partial.travel<0);
+cropped[25].visibility=.1;
+assert.ok(!readPose(cropped,goblet,640,480,null));
+for(const [id,kind] of [['bench','WRIST'],['hamstring','HEEL'],['goblet','HIP']]){
+ function estimates(values){
+  const tracker=new SetTracker(moves.find(m=>m.id===id));
+  values.forEach((travel,i)=>tracker.step(i*100,travel==null?null:{side:0,kind,travel,angle:id==='goblet'?null:160}));
+  return tracker.events.length;
+ }
+ assert.equal(estimates([-.2,-.2,1.4,1.4,1.4,1.4,-.4,-.4]),1);
+ assert.equal(estimates([-.2,-.2,.7,.7,.7,.7,-.4,-.4]),0);
+ assert.equal(estimates([-.2,-.2,1.4,1.4,null,null,null,null,null,-.4,-.4]),0);
+}
+console.log('Cropped knee and estimated travel checks passed');

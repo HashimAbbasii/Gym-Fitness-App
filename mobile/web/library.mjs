@@ -54,7 +54,7 @@ const legs=(...args)=>add('Legs',...args);
 const squat=k=>({y:14+49*k,z:-37*k,tilt:29*k,q:5+73*k,s:-5-17*k});
 legs('goblet','Goblet squat',K,'stand',k=>({...squat(k),u:19-22*k,f:150-22*k,uw:-13,fw:-28}),'single');
 legs('back_squat','Barbell back squat',K,'stand',k=>({...squat(k),u:-19-29*k,f:151-29*k,uw:20}),'rack');
-legs('db_squat','Dumbbell squat',K,'stand',k=>({...squat(k),tilt:17*k,u:6,f:9}),'db');
+legs('db_squat','Dumbbell squat',['K',150,120],'stand',k=>({...squat(k),tilt:17*k,u:6,f:9}),'db');
 legs('chair','Chair squat',K,'stand',k=>({...squat(k),y:14+54*k,z:-49*k,q:5+80*k,s:-5-5*k,u:12+73*k,f:20+69*k}),'chair');
 legs('overhead','Overhead squat',K,'stand',k=>({...squat(k),u:180,f:180,uw:12,fw:10}),'bar');
 legs('wall','Wall squat',K,'stand',k=>({y:22+52*k,z:-48,q:32+58*k,s:19-19*k,u:90,f:92}),'wall');
