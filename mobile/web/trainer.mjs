@@ -1,3 +1,4 @@
+import {say,cancelSpeech} from './voice.mjs';
 import {moves} from './engine.mjs';
 import {preview} from './art.mjs';
 
@@ -33,7 +34,7 @@ export function trainer({records,work,history,browse}){
  try{const saved=JSON.parse(localStorage.tempoProfile);if(saved?.kg>0&&goals[saved.goal])profile=saved}catch{}
  const logo=document.querySelector('main strong').outerHTML;
  function show(page,html){
-  cancelAnimationFrame(frame);clearInterval(timer);screen=page;
+  cancelSpeech();cancelAnimationFrame(frame);clearInterval(timer);screen=page;
   stage.hidden=page!=='work';root.hidden=!stage.hidden;
   root.innerHTML=html;window.scrollTo(0,0);
   if(!reduced)(stage.hidden?root:stage).animate([{opacity:.2,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:340,easing:'ease-out'});
@@ -153,11 +154,12 @@ export function trainer({records,work,history,browse}){
   $('backHome').onclick=dashboard;$('continue').onclick=()=>next?open(next):dashboard();
   if(repeat)$('repeat').textContent=alternative?'Skip to '+alternative.name:'Back to dashboard';
   $('repeat').onclick=()=>repeat?(alternative?open(alternative):dashboard()):open();
+  say(r.count?'Set complete. '+r.count+' reps. Rest timer started.':'No reps recorded.',true);
   const end=Date.now()+60000;
   function tick(){
    const sec=Math.max(0,Math.ceil((end-Date.now())/1000));
    $('rest').textContent=sec?'Rest timer · '+sec+'s':'Rest timer finished';
-   if(!sec)clearInterval(timer);
+   if(!sec){clearInterval(timer);say('Rest timer finished.',true)}
   }
   tick();timer=setInterval(tick,500);
  }

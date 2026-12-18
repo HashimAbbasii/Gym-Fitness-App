@@ -1,3 +1,4 @@
+import {voicePanel,say} from './voice.mjs';
 import {entries,total,target} from './diary.mjs';
 import {goals,levels,diets,general} from './plans.mjs';
 let serial=0;
@@ -35,9 +36,10 @@ export function chat(root,p,plan,day){
  <p class="note">Your chat, plan and food summary stay on this phone. Replies can be wrong. For medical or diet decisions ask a qualified professional.</p>
  <div id="thread" aria-live="polite"></div>
  <div class="prompts"><button>What’s next?</button><button>Food summary</button><button id="clearChat">Clear</button></div>
- <form id="chatForm"><input aria-label="Ask Tempo" required maxlength="500" placeholder="Ask in English or Roman Urdu"><button>Send</button></form>
+ <form id="chatForm"><input aria-label="Ask Tempo" required maxlength="500" placeholder="Ask in English or Roman Urdu"><button id="sendText">Send</button><button type="button" id="talk" aria-label="Voice input">Mic</button><span hidden role="status" id="listenStatus"></span></form>
  <details class="note"><summary>About offline AI</summary>Qwen 2.5 · 1.5B runs on this phone. First use needs 1.3 GB free to prepare the bundled model. Response speed depends on your device. Clear removes this conversation.</details>`;
  const thread=root.querySelector('#thread'),form=root.querySelector('form'),input=form.elements[0];
+ voicePanel(root,form);
  function bubble(role,content){
   const b=document.createElement('p');b.className=role;b.textContent=content;thread.append(b);return b;
  }
@@ -47,13 +49,14 @@ export function chat(root,p,plan,day){
   requestAnimationFrame(()=>{
    if(!thread.isConnected)return;
    const last=thread.lastElementChild;
+   if(last?.className==='assistant')say(last.textContent);
    if(last)last.scrollIntoView({block:'center'});
   });
  }
  const prompts=root.querySelectorAll('.prompts button');
  prompts[0].onclick=()=>{input.value='What exercise should I do next?';form.requestSubmit()};
  prompts[1].onclick=()=>{input.value='Summarize my food and calories';form.requestSubmit()};
- prompts[2].onclick=()=>{history.length=0;thread.replaceChildren()};
+ prompts[2].onclick=()=>{window.TempoVoice?.silence();history.length=0;thread.replaceChildren()};
  form.onsubmit=e=>{
   e.preventDefault();
   const text=input.value.trim();if(!text||input.disabled)return;

@@ -159,3 +159,21 @@ nav{margin:14px 4px 0}
 #pantry .primary{margin-top:12px;font-size:14px;min-height:44px}
 .stock{max-height:270px;overflow:auto;overscroll-behavior:contain;margin-top:10px}
 .stock>div{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:5px;align-items:center;margin-bottom:6px}
+
+.voicePanel{padding:16px;border-radius:21px;background:linear-gradient(120deg,#2e2844,#1b1b27);border:1px solid #49445e;animation:up .45s}
+.voicePanel p,.voicePanel label{font-size:12px;line-height:1.5;color:#dedbec}
+.voicePanel p{margin:10px 0 0}
+.speakers,.voiceChecks{display:flex;gap:6px;margin:12px 0;flex-wrap:wrap}
+.voiceChecks{gap:14px}
+.voiceChecks input{accent-color:var(--lime);vertical-align:middle}
+.speakers button,.voicePanel select,#voiceLive{background:#12121c;border-radius:12px;font-size:12px;color:#e5dfff;padding:12px 9px}
+.speakers button{flex:auto}
+.speakers [aria-pressed=true],#voiceLive[aria-pressed=true]{background:var(--lime);color:#111}
+#voiceLive{flex:none;margin-left:auto}
+.voicePanel select{padding:8px}
+#chatForm{flex-wrap:wrap}
+#chatForm input{flex:1;width:0}
+#chatForm #talk{background:#c8b6ff;order:-1;padding:9px}
+#chatForm #talk.listening{background:#ffab96;animation:pulseMic .7s alternate infinite}
+@keyframes pulseMic{to{box-shadow:0 0 0 5px #ffab9633}}
+#listenStatus{flex-basis:100%;padding:6px;font-size:13px;color:var(--lime)}

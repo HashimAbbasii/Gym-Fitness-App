@@ -15,7 +15,7 @@ const dir=path.resolve(process.argv[2]||'D:/Development/TempoMobile')+path.sep,r
 
  p.setDefaultTimeout(4000);
  const assert=require('node:assert/strict');
- const shot=async n=>{await p.waitForTimeout(700);await p.screenshot({path:dir+n+'13.png'})};
+ const shot=async n=>{await p.waitForTimeout(700);await p.screenshot({path:dir+n+'14.png'})};
 
  await p.evaluate(()=>localStorage.tempoProfile=JSON.stringify({goal:1,kg:72.5}));await p.reload();
  await p.waitForSelector('#age');assert.equal(await p.inputValue('#kg'),'72.5');
@@ -43,16 +43,16 @@ const dir=path.resolve(process.argv[2]||'D:/Development/TempoMobile')+path.sep,r
  await p.locator('#pantry').scrollIntoViewIfNeeded();await shot('pantry');
  await p.click('#askCoach');await p.locator('.prompts button').first().click();
  assert.match(await p.locator('#thread .assistant').last().innerText(),/10 reps this set/);
- await p.fill('#chatForm input','AJ MUJHE KIA KARNA CHEAYEAH');await p.click('#chatForm button');
+ await p.fill('#chatForm input','AJ MUJHE KIA KARNA CHEAYEAH');await p.click('#sendText');
  assert.match(await p.locator('#thread .assistant').last().innerText(),/Agle set mein 10 reps/);
  await shot('roman');
  assert.ok(await p.evaluate(()=>document.querySelector('#thread').lastElementChild.getBoundingClientRect().bottom<=document.querySelector('#chatForm').getBoundingClientRect().top));
- await p.fill('#chatForm input','Tell me about form');await p.click('#chatForm button');
+ await p.fill('#chatForm input','Tell me about form');await p.click('#sendText');
  assert.match(await p.innerText('#thread'),/AI unavailable/);
  await p.locator('.prompts button').nth(1).click();
  assert.match(await p.locator('#thread .assistant').last().innerText(),/Saved food log.*2200 kcal/s);
  await p.evaluate(()=>window.TempoLocal={ask:(id,msg)=>window.tempoAnswer(id,msg.split('<|im_start|>user\n').at(-1).split('<|im_end|>')[0])});
- await p.fill('#chatForm input','<b>My workout</b>');await p.click('#chatForm button');
+ await p.fill('#chatForm input','<b>My workout</b>');await p.click('#sendText');
  assert.equal(await p.locator('#thread .assistant').last().innerText(),'<b>My workout</b>');
  if(process.env.TEMPO_TEST_LOCAL==='1'){
   await p.click('#clearChat');
@@ -67,7 +67,7 @@ const dir=path.resolve(process.argv[2]||'D:/Development/TempoMobile')+path.sep,r
   });
   await p.evaluate(()=>window.TempoLocal={ask:async(id,msg)=>window.tempoAnswer(id,await window.replyOnPC(msg))});
   for(const question of ['What is my next move and how many reps are planned in total for it?', 'Give me one form cue for that exercise.']){
-   await p.fill('#chatForm input',question);await p.click('#chatForm button');
+   await p.fill('#chatForm input',question);await p.click('#sendText');
    await p.waitForSelector('#chatForm input:enabled',{timeout:98000});
    const result=await p.locator('#thread .assistant').last().innerText();
    assert.ok(result.length>5&&!/AI unavailable|Saved food log/.test(result));console.log(result);

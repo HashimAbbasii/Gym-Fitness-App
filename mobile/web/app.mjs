@@ -1,3 +1,4 @@
+import {liveSwitch,liveCoach,say} from './voice.mjs';
 import {trainer} from './trainer.mjs';
 import {Subject} from './subject.mjs';
 let subject;
@@ -12,6 +13,8 @@ try{records=JSON.parse(localStorage.tempo||'[]')}catch{}
 for(let i=0;i<6;i++){
  const bar=document.createElement('b');bar.style.animationDelay=-i*.29+'s';$('wave').append(bar)
 }
+const spokenCoach=liveCoach(text=>say(text,true));
+liveSwitch($('voiceLive'));
 let goal=12;
 function target(n,persist=true){
  goal=Math.max(1,Math.min(99,n));text('goal',goal);
@@ -97,7 +100,7 @@ function stop(save=false){
   text('message','Set complete · '+r.count+' reps in '+r.time)
  }else text('message','Camera stopped');
  state('idle');text('angle','—');lastDraw=0;
- if(result)coach.summary(result);
+ if(result)coach.summary(result);else window.TempoVoice?.silence();
 }
 window.releaseCamera=()=>{if(mode!=='idle')stop()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)window.releaseCamera()});
@@ -132,7 +135,7 @@ async function start(){
   if(actual&&actual!==(front?'user':'environment'))throw Error('Selected camera unavailable. Try the other lens.');
   video.classList.toggle('mirror',front);video.srcObject=stream;await video.play();
   if(id!==epoch)return;
-  origin=performance.now()+3000;tracker=new SetTracker(move);subject=new Subject();lastVideo=-1;state('ready')
+  origin=performance.now()+3000;tracker=new SetTracker(move);subject=new Subject();lastVideo=-1;state('ready');say('Get ready. '+goal+' reps.',true)
  }catch(e){
   if(id!==epoch)return;
   stop();text('message',e.name==='NotAllowedError'?'Allow camera in Android settings, then retry.':['NotFoundError','OverconstrainedError'].includes(e.name)?'No camera found. Try the other lens.':e.message);
@@ -142,6 +145,7 @@ async function start(){
 $('start').onclick=()=>mode==='idle'?start():stop(mode==='live');
 function hit(){
  const reps=tracker.events.length;
+ spokenCoach.rep(performance.now(),reps,goal);
  progress(reps);
  if(!reduced)$('count').animate([{transform:'scale(1.3)'},{transform:'scale(1)'}],280);
  text('count',String(tracker.events.length).padStart(2,'0'));
@@ -164,7 +168,7 @@ function draw(t){
     if(!reduced)$('timer').animate([{transform:'scale(1.4)',opacity:0},{transform:'scale(1)',opacity:1}],280);
    }
    text('message','Starting in '+Math.ceil((origin-t)/1000)+' · '+move.view+' view');stageClear();return}
-  state('live')
+  state('live');spokenCoach.start(t,move.cue)
  }
  const seconds=Math.floor((t-origin)/1000);
  text('time',[Math.floor(seconds/60),seconds%60].map(n=>String(n).padStart(2,'0')).join(':'));
@@ -183,6 +187,9 @@ function draw(t){
   const missing=move.ids.filter(i=>![i,i+1].some(j=>pts?.[j]?.visibility>.55&&pts[j].x>0&&pts[j].x<1&&pts[j].y>0&&pts[j].y<1));
   const jointNames={11:'shoulder',13:'elbow',15:'wrist',23:'hip',25:'knee',27:'ankle'};
   const lost=missing.length?'Show your '+missing.map(i=>jointNames[i]).join(', '):'Move into a clearer '+move.view.toLowerCase()+' view';
+  spokenCoach.observe(t,subject.lost?'Tap your shoulder to resume':!p?lost:
+   poses.length>1&&!subject.locked?'Tap your shoulder to select yourself':
+   tracker.phase==='ready'?'Show the starting position':tracker.phase==='active'?'Return to your starting position':'');
   text('message',subject.lost?'Tap your shoulder to resume':!p?'Tracking paused · '+lost:tracker.phase==='ready'?'Show the starting position':tracker.phase==='active'?'Return to your starting position':poses.length>1&&!subject.locked?'Tap your shoulder to select yourself':move.cue)
  }catch(e){stop();text('message','Tracking interrupted. Restart camera.');console.error(e)}
 }
