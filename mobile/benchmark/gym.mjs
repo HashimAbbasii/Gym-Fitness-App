@@ -19,6 +19,7 @@ for(const r of rows){
   if(people.length>1)multi++;
   if(pts&&pts===people[1])second++;
   a.step(t,old.readPose(people[0],prior,w,h,a.side));
+  if(subject.changed)b.reset();
   const p=readPose(pts,m,w,h,b.side);
   if(p)valid++;
   b.step(t,p);
@@ -27,8 +28,8 @@ for(const r of rows){
  console.log(r.key,r.id,r.label,r.first,r.tracked,r.valid,multi,second);
 }
 if(all){
- const report=['# Real gym replays 0.6','',
- 'Manual estimates from sampled video. Test exercises were separated before this round of calibration. Other clips of the same people and gym may exist in earlier data. A matching total does not verify individual rep timing or athlete identity.',
+ const report=['# Real gym replays after tuning on the original test clips','',
+ 'Manual estimates from sampled video. Test indicates the original split. These results are now in-sample. See [first replay](gym06.md) for the untouched test. Other clips of the same people and gym may exist in earlier data. A matching total does not verify individual rep timing or athlete identity.',
  '',
  'Both columns use the same two-pose MediaPipe recording at about 8 fps. First uses the 0.5 rules on the first pose. Tracked uses the new selector and counter. This isolates counting changes from detector settings.',
  '',
@@ -46,5 +47,5 @@ if(all){
  '|---|---|---|---|---|---|---:|---:|---:|---:|---:|---:|');
  for(const r of rows)report.push('| '+['['+r.key+']('+r.url+')',r.id,r.split,r.view,r.people?'yes':'no',r.partial?'yes':'no',r.label??'-',r.first,r.tracked,r.valid,r.multi,r.second].join(' | ')+' |');
  report.push('','Reproduce with the MP4s named by key in D:/AI_Datasets/Beta52. Run python mobile/benchmark/crowd.py mobile/benchmark/gym.json then node mobile/benchmark/gym.mjs --test. Run node mobile/benchmark/compare.mjs --check for prior counter regression checks.');
- fs.writeFileSync(local('gym06.md'),report.join('\n')+'\n');
+ fs.writeFileSync(local('gym06-tuned.md'),report.join('\n')+'\n');
 }

@@ -80,3 +80,10 @@ if(!check&&!process.argv.includes('--dev')){
  for(const r of scored)report.push('| '+[r.key,r.exact?'yes':'proxy',r.label,r.before.count,r.after.count,r.after.coverage].join(' | ')+' |');
  fs.writeFileSync(new URL(next?'./replay05.md':'./replay04.md',import.meta.url),report.join('\n')+'\n');
 }
+
+if(check){
+ const scored=rows.filter(r=>r.label!=null);
+ const regressions=scored.filter(r=>Math.abs(r.after.count-r.label)>Math.abs(r.before.count-r.label));
+ console.log('Prior reference clips',scored.length,'exact',scored.filter(r=>r.after.count===r.label).length,'regressions',regressions.map(r=>r.key));
+ if(regressions.length)process.exitCode=1;
+}
