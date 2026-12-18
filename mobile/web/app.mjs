@@ -112,7 +112,8 @@ function draw(t){
  lastVideo=video.currentTime;
  try{
   lastTick=Math.max(lastTick+1,Math.floor(t));
-  const pts=subject.select(t,detector.detectForVideo(video,lastTick).landmarks,video.videoWidth,video.videoHeight);
+  const poses=detector.detectForVideo(video,lastTick).landmarks;
+  const pts=subject.select(t,poses,video.videoWidth,video.videoHeight);
   if(subject.changed)tracker.reset();
   const p=readPose(pts,move,video.videoWidth,video.videoHeight,tracker.side);
   if(tracker.step(t,p))hit();
@@ -122,8 +123,18 @@ function draw(t){
   const missing=move.ids.filter(i=>![i,i+1].some(j=>pts?.[j]?.visibility>.55&&pts[j].x>0&&pts[j].x<1&&pts[j].y>0&&pts[j].y<1));
   const jointNames={11:'shoulder',13:'elbow',15:'wrist',23:'hip',25:'knee',27:'ankle'};
   const lost=missing.length?'Show your '+missing.map(i=>jointNames[i]).join(', '):'Move into a clearer '+move.view.toLowerCase()+' view';
-  text('message',!p?'Tracking paused · '+lost:tracker.phase==='ready'?'Show the starting position':tracker.phase==='active'?'Return to your starting position':move.cue)
+  text('message',subject.lost?'Tap your shoulder to resume':!p?'Tracking paused · '+lost:tracker.phase==='ready'?'Show the starting position':tracker.phase==='active'?'Return to your starting position':poses.length>1&&!subject.locked?'Tap your shoulder to select yourself':move.cue)
  }catch(e){stop();text('message','Tracking interrupted. Restart camera.');console.error(e)}
 }
 function stageClear(){canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height)}
 pick(move);requestAnimationFrame(draw);
+
+// Invert the same contain transform used by the skeleton overlay.
+$('hero').addEventListener('click',e=>{
+ if(mode!=='live'||!video.videoWidth||e.target.closest('button'))return;
+ const r=canvas.getBoundingClientRect();
+ const scale=Math.min(r.width/video.videoWidth,r.height/video.videoHeight);
+ const x=.5+(e.clientX-r.left-r.width/2)/(scale*video.videoWidth);
+ const y=.5+(e.clientY-r.top-r.height/2)/(scale*video.videoHeight);
+ if(x>=0&&x<=1&&y>=0&&y<=1)subject.aim(front?1-x:x,y);
+});

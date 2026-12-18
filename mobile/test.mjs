@@ -67,3 +67,21 @@ const recovery=new Subject(),edge=person(.85,.12);
 recovery.select(0,[edge],640,480);
 assert.equal(recovery.select(100,[edge,main],640,480),main);
 assert.equal(recovery.changed,true);
+const manual=new Subject();
+manual.aim(.82,.35);
+assert.equal(manual.select(0,[main,passer],640,480),passer);
+assert.equal(manual.select(100,[passer,main],640,480),passer);
+assert.equal(manual.select(1400,[main],640,480),undefined);
+assert.equal(manual.lost,true);
+manual.aim(.48,.35);
+assert.equal(manual.select(1500,[main],640,480),main);
+assert.equal(manual.changed,true);
+import {Motion} from './web/motion.mjs';
+const motion=new Motion();
+for(let i=0;i<10;i++)assert.equal(motion.predict(i*120,80),0);
+assert.equal(motion.predict(2000,150),0);
+for(let i=1;i<10;i++){
+ const value=motion.predict(2000+i*120,150-i*10);
+ assert.ok(value<=0&&value>=-10);
+}
+console.log('Tap selection, loss handling and bounded temporal inference passed');

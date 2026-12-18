@@ -1,3 +1,4 @@
+import {Motion} from './motion.mjs';
 import {additions} from './library.mjs';
 // id, name, group, view, landmarks, rest, active, cue
 export const moves=[
@@ -74,7 +75,7 @@ export function readPose(points,move,w,h,locked){
 
 export class SetTracker{
  constructor(move){this.move=move;this.events=[];this.reset()}
- reset(){this.kind=null;this.signal=null;this.height=null;this.reverse=null;this.torso=null;this.estimate=false;this.phase='ready';this.side=null;this.last=-1000;this.value=null;this.started=null}
+ reset(){this.motion=new Motion();this.kind=null;this.signal=null;this.height=null;this.reverse=null;this.torso=null;this.estimate=false;this.phase='ready';this.side=null;this.last=-1000;this.value=null;this.started=null}
  step(t,p){
   if(t-this.last>450)this.reset();
   if(!p||this.side!=null&&p.side!==this.side)return false;
@@ -108,6 +109,10 @@ export class SetTracker{
    this.signal=this.signal==null?p.travel:this.signal+alpha*(p.travel-this.signal);
    progress=this.signal;
    this.estimate=true;
+  }
+  if(!this.estimate&&p.angle!=null){
+   const lead=this.motion.predict(t,p.angle);
+   progress+=lead/(active-rest);
   }
   // Anchor each uninterrupted set to its first observed endpoint.
   if(this.reverse===null && (progress<=0||progress>=1))this.reverse=progress>=1;

@@ -1,5 +1,6 @@
 // Use body scale and position only. Never store frames or identify faces.
 export class Subject {
+ aim(x,y){this.target={x,y}}
  select(t,poses,w,h){
   const candidates=[];
   for(const points of poses){
@@ -16,23 +17,51 @@ export class Subject {
   }
   // A peripheral passer-by can temporarily become the only detection.
   // Reject a large jump and reacquire a dominant central torso after loss.
-  const prev=this.last;
+  let prev=this.last;
+  this.lost=false;
+  if(this.target){
+   const {x,y}=this.target;
+   this.target=null;
+   let nearest=null,dist=.24;
+   for(const c of candidates){
+    for(const i of [11,12,23,24]){
+     const p=c.points[i];
+     if(!(p?.visibility>.5))continue;
+     const d=Math.hypot((x-p.x)*w/h,y-p.y);
+     if(d<dist){nearest=c;dist=d}
+    }
+   }
+   if(nearest){
+    this.locked=true;
+    this.changed=true;
+    this.last={x:nearest.x,y:nearest.y,scale:nearest.scale,t,vx:0,vy:0};
+    return nearest.points;
+   }
+  }
+  if(this.locked&&t-prev.t>1200){this.lost=true;return}
   const lead=candidates.slice().sort((a,b)=>b.score-a.score)[0];
   this.changed=false;
   if(prev&&t-prev.t<1200){
    for(const c of candidates){
-    const shift=Math.hypot((c.x-prev.x)*w/h,c.y-prev.y);
+    const dt=Math.min(180,t-prev.t);
+    const observed=Math.hypot((c.x-prev.x)*w/h,c.y-prev.y);
+    const predicted=Math.hypot((c.x-prev.x-prev.vx*dt)*w/h,c.y-prev.y-prev.vy*dt);
+    const shift=Math.min(observed,predicted);
     const change=Math.abs(Math.log(c.scale/prev.scale));
     c.score=1-shift/Math.max(.18,prev.scale*.95)-change*.65;
    }
   }
   let best=candidates.sort((a,b)=>b.score-a.score)[0];
   if(!best||best.score<=0)return;
-  if(prev&&lead!==best&&lead.scale>1.45*best.scale&&Math.abs(lead.x-.5)<.2&&Math.abs(best.x-.5)>.25){
+  if(!this.locked&&prev&&lead!==best&&lead.scale>1.45*best.scale&&Math.abs(lead.x-.5)<.2&&Math.abs(best.x-.5)>.25){
    best=lead;
    this.changed=true;
   }
-  this.last={x:best.x,y:best.y,scale:best.scale,t};
+  const dt=prev?t-prev.t:Infinity;
+  if(dt>450&&prev)this.changed=true;
+  const velocity=axis=>this.changed||!prev||dt<=0?0:
+   .5*prev['v'+axis]+.5*Math.max(-.00075,Math.min(.00075,(best[axis]-prev[axis])/dt));
+  this.last={x:best.x,y:best.y,scale:best.scale,t,vx:velocity('x'),vy:velocity('y')};
   return best.points;
  }
 }
