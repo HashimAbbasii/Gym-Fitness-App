@@ -1,3 +1,4 @@
+import {trainer} from './trainer.mjs';
 import {Subject} from './subject.mjs';
 let subject;
 import {library} from './picker.mjs';
@@ -65,7 +66,7 @@ $('history').onclick=()=>{
  sheet('Recent sets');
  if(!records.length)item('No completed sets yet','');
  for(const r of records)item(r.name+' · '+r.count+(r.goal?'/'+r.goal:'')+' reps',r.time+' · '+r.date);
- if(records.length)item('Clear local history','Delete',()=>{if(confirm('Delete saved sets?')){records=[];localStorage.removeItem('tempo');dialog.close()}})
+ if(records.length)item('Clear local history','Delete',()=>{if(confirm('Delete saved sets?')){records=[];localStorage.removeItem('tempo');dialog.close();coach.refresh()}})
 };
 function progress(n){
  const percent=Math.min(100,n/goal*100);
@@ -79,7 +80,7 @@ function state(next){
   progress(0);
  }
  if(next!=='ready')text('timer','');
- for(const id of ['choose','history','library','flip'])$(id).disabled=next!=='idle';
+ for(const id of ['choose','history','library','home','selfie','rear'])$(id).disabled=next!=='idle';
  $('start').classList.toggle('stop',next==='live');
  text('start',({idle:'Start camera  →',live:'Finish set  ■',loading:'Cancel',ready:'Cancel'})[next]);
  text('status',({idle:'●  PREVIEW',live:'●  LIVE',loading:'●  LOADING',ready:'●  GET READY'})[next])
@@ -93,12 +94,21 @@ function stop(save=false){
   try{localStorage.tempo=JSON.stringify(records)}catch{}
   text('message','Set complete · '+r.count+' reps in '+r.time)
  }else text('message','Camera stopped');
- state('idle');text('angle','—');lastDraw=0
+ state('idle');text('angle','—');lastDraw=0;
+ if(save)coach.summary(records[0]);
 }
 window.releaseCamera=()=>{if(mode!=='idle')stop()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)window.releaseCamera()});
 window.onpagehide=window.releaseCamera;
-$('flip').onclick=()=>{front=!front;text('lens',front?'Selfie':'Rear');text('message',(front?'Selfie':'Rear')+' camera selected')};
+function lens(isFront){
+ front=isFront;
+ $('selfie').setAttribute('aria-pressed',String(front));
+ $('rear').setAttribute('aria-pressed',String(!front));
+ try{localStorage.tempoLens=front?'front':'back'}catch{}
+}
+$('selfie').onclick=()=>lens(true);
+$('rear').onclick=()=>lens(false);
+try{lens(localStorage.tempoLens!=='back')}catch{}
 async function model(){
  const {FilesetResolver,PoseLandmarker}=await import('./vision_bundle.mjs');
  const wasm=await FilesetResolver.forVisionTasks(new URL('./wasm',location.href).href);
@@ -112,18 +122,18 @@ async function start(){
   loading??=model().catch(e=>{loading=null;throw e});
   detector=await loading;
   if(id!==epoch)return;
-  const camera=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:front?'user':'environment'},width:{ideal:720},height:{ideal:1280}}});
+  const camera=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:front?{ideal:'user'}:{exact:'environment'},width:{ideal:720},height:{ideal:1280}}});
   if(id!==epoch){camera.getTracks().forEach(track=>track.stop());return}
   stream=camera;const track=camera.getVideoTracks()[0];
   track.onended=()=>{if(id===epoch)stop()};
   const actual=track.getSettings().facingMode;
-  if(actual)front=actual==='user';text('lens',front?'Selfie':'Rear');
+  if(actual&&actual!==(front?'user':'environment'))throw Error('Selected camera unavailable. Try the other lens.');
   video.classList.toggle('mirror',front);video.srcObject=stream;await video.play();
   if(id!==epoch)return;
   origin=performance.now()+3000;tracker=new SetTracker(move);subject=new Subject();lastVideo=-1;state('ready')
  }catch(e){
   if(id!==epoch)return;
-  stop();text('message',e.name==='NotAllowedError'?'Allow camera in Android settings, then retry.':e.name==='NotFoundError'?'No camera found. Try the other lens.':e.message);
+  stop();text('message',e.name==='NotAllowedError'?'Allow camera in Android settings, then retry.':['NotFoundError','OverconstrainedError'].includes(e.name)?'No camera found. Try the other lens.':e.message);
   console.error(e)
  }
 }
@@ -141,7 +151,7 @@ function hit(){
 }
 function draw(t){
  requestAnimationFrame(draw);
- if(dialog.open||document.hidden||t-lastDraw<33)return;
+ if($('trainer').hidden===false||dialog.open||document.hidden||t-lastDraw<33)return;
  lastDraw=t;
  if(mode==='idle'||mode==='loading'){preview(canvas,reduced?1:t/1000,move.id);return}
  if(mode==='ready'){
@@ -187,3 +197,16 @@ $('hero').addEventListener('click',e=>{
  const y=.5+(e.clientY-r.top-r.height/2)/(scale*video.videoHeight);
  if(x>=0&&x<=1&&y>=0&&y<=1)subject.aim(front?1-x:x,y);
 });
+
+const coach=trainer({
+ records:()=>records,
+ work:m=>pick(m||move),
+ history:()=>$('history').onclick(),
+ browse:open=>{sheet('Exercise library');library(dialog,move,open)}
+});
+$('home').onclick=coach.dashboard;
+window.tempoBack=()=>{
+ if(dialog.open){dialog.close();return true}
+ if(mode!=='idle'){stop(mode==='live');return true}
+ return coach.back();
+};

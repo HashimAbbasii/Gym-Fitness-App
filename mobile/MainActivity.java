@@ -4,7 +4,7 @@ import android.os.Bundle;
 import android.Manifest;
 import android.content.pm.PackageManager;
 import android.webkit.*;
-import android.view.View;
+import android.widget.FrameLayout;
 import java.io.*;
 import java.util.Arrays;
 
@@ -18,12 +18,18 @@ public class MainActivity extends Activity {
         super.onCreate(state);
         web=new WebView(this);
         web.setBackgroundColor(0xff101114);
-        web.setOnApplyWindowInsetsListener((v,i)->{
+        // Resize the WebView itself. Web content can otherwise draw behind
+        // navigation controls even when padding is set directly on WebView.
+        FrameLayout safe=new FrameLayout(this);
+        safe.setBackgroundColor(0xff0c0d11);
+        safe.addView(web);
+        safe.setOnApplyWindowInsetsListener((v,i)->{
             v.setPadding(i.getSystemWindowInsetLeft(),i.getSystemWindowInsetTop(),
                          i.getSystemWindowInsetRight(),i.getSystemWindowInsetBottom());
             return i;
         });
-        setContentView(web);
+        setContentView(safe);
+        safe.requestApplyInsets();
         WebSettings settings=web.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setAllowFileAccess(false);
@@ -71,6 +77,11 @@ public class MainActivity extends Activity {
             else pending.deny();
             pending=null;
         }
+    }
+    @Override public void onBackPressed(){
+        web.evaluateJavascript("window.tempoBack ? window.tempoBack() : false", handled->{
+            if(!"true".equals(handled))super.onBackPressed();
+        });
     }
     @Override public void onResume(){super.onResume();active=true;web.onResume();}
     @Override public void onPause(){active=false;web.onPause();super.onPause();}
