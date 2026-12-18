@@ -1,0 +1,122 @@
+[
+  {
+    "key": "fresh80",
+    "id": "front",
+    "url": "https://wger.de/media/exercise-video/256/c45375e3-e0a6-4d1b-ac0d-0364c97e399f.mp4",
+    "label": 4,
+    "source": "wger",
+    "note": ""
+  },
+  {
+    "key": "fresh87",
+    "id": "machine",
+    "url": "https://wger.de/media/exercise-video/1694/f6e35627-9e39-4feb-92be-21e7837afe0c.MP4",
+    "label": null,
+    "source": "wger",
+    "note": "machine camera cut"
+  },
+  {
+    "key": "fresh93",
+    "id": "bar_row",
+    "url": "https://wger.de/media/exercise-video/83/3719fa1a-33f3-44f8-a521-44f26731f7cf.mp4",
+    "label": null,
+    "source": "wger",
+    "note": "moving crop"
+  },
+  {
+    "key": "fresh117",
+    "id": "press",
+    "url": "https://wger.de/media/exercise-video/687/5f488060-d579-42f3-b9db-a74f533a92e4.mp4",
+    "label": null,
+    "source": "wger",
+    "note": "overhead cropped"
+  },
+  {
+    "key": "fresh127",
+    "id": "upright",
+    "url": "https://wger.de/media/exercise-video/693/61140d65-3014-49b6-9d18-f98f71153e03.mp4",
+    "label": 5,
+    "source": "wger",
+    "note": ""
+  },
+  {
+    "key": "fresh136",
+    "id": "pushdown",
+    "url": "https://wger.de/media/exercise-video/1900/f7a3e1ae-0cc7-4988-a82e-58e7a5a8e215.MP4",
+    "label": 5,
+    "source": "wger",
+    "note": "rope with bystander"
+  },
+  {
+    "key": "fresh94",
+    "id": "bar_row",
+    "url": "https://wger.de/media/exercise-video/83/12124ca7-a180-47df-b7a8-98a5f0b6dd3d.mp4",
+    "label": 8,
+    "source": "wger",
+    "note": ""
+  },
+  {
+    "key": "fresh95",
+    "id": "bar_row",
+    "url": "https://wger.de/media/exercise-video/83/087194df-3359-4137-a902-9f8d20a79d1f.mp4",
+    "label": 5,
+    "source": "wger",
+    "note": "rear view"
+  },
+  {
+    "key": "fresh118",
+    "id": "press",
+    "url": "https://wger.de/media/exercise-video/687/736a5e12-013b-4fdc-a053-c855757f706d.mp4",
+    "label": 4,
+    "source": "wger",
+    "note": ""
+  },
+  {
+    "key": "fresh119",
+    "id": "press",
+    "url": "https://wger.de/media/exercise-video/687/77ecfab0-3141-4ffb-bfa2-fbb61b9c78a9.mp4",
+    "label": null,
+    "source": "wger",
+    "note": "rack occlusion"
+  },
+  {
+    "key": "fresh121",
+    "id": "front",
+    "url": "https://wger.de/media/exercise-video/256/3883f9b7-fa88-40b5-8d55-8e30b4c7da73.mp4",
+    "label": 4,
+    "source": "wger",
+    "note": ""
+  },
+  {
+    "key": "fresh128",
+    "id": "upright",
+    "url": "https://wger.de/media/exercise-video/693/135c4611-8779-416e-9162-9f436b9dd094.mp4",
+    "label": 5,
+    "source": "wger",
+    "note": ""
+  },
+  {
+    "key": "fresh137",
+    "id": "pushdown",
+    "url": "https://wger.de/media/exercise-video/1900/007caf9d-6be0-4e9e-8b72-577a666d23e5.MP4",
+    "label": 4,
+    "source": "wger",
+    "note": "rope, tight crop"
+  },
+  {
+    "key": "fresh140",
+    "id": "seat_tri",
+    "url": "https://wger.de/media/exercise-video/211/12fa59a1-5578-4b5c-bb23-f71bc98afa09.MP4",
+    "label": 7,
+    "source": "wger",
+    "note": "seated, angle cut"
+  },
+  {
+    "key": "fresh170",
+    "id": "front",
+    "url": "https://wger.de/media/exercise-video/256/d89c8ebc-60dc-49ac-a10d-fdfb6e14ee9f.mp4",
+    "label": 5,
+    "source": "wger",
+    "note": "front view"
+  }
+]
