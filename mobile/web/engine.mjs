@@ -36,14 +36,18 @@ export function readPose(points,move,w,h,locked){
    const [x,y]=ray(a),[u,v]=ray(c);
    if(Math.min(Math.hypot(x,y),Math.hypot(u,v))<Math.min(w,h)*.035)return null;
    const ratio=['rdl','goodmorning'].includes(move.id)?torsoRatio(points,w,h):null;
-   return {side,ratio,angle:Math.abs(Math.atan2(x*v-y*u,x*u+y*v)*180/Math.PI),score:Math.min(...joints.map(p=>p.visibility))};
+   // In front view the thigh points into the camera. Use projected
+   // hip height above the visible ankle as a separate travel estimate.
+   const front=move.id==='chair'?torsoRatio(points,w,h):null;
+   const height=front!=null&&front>=.55&&front<=2.2&&c.y>a.y?c.y-a.y:null;
+   return {side,ratio,height,angle:Math.abs(Math.atan2(x*v-y*u,x*u+y*v)*180/Math.PI),score:Math.min(...joints.map(p=>p.visibility))};
  });
  return locked==null?choices.filter(Boolean).sort((a,b)=>b.score-a.score)[0]:choices[locked];
 }
 
 export class SetTracker{
  constructor(move){this.move=move;this.events=[];this.reset()}
- reset(){this.reverse=null;this.torso=null;this.estimate=false;this.phase='ready';this.side=null;this.last=-1000;this.value=null;this.started=null}
+ reset(){this.height=null;this.reverse=null;this.torso=null;this.estimate=false;this.phase='ready';this.side=null;this.last=-1000;this.value=null;this.started=null}
  step(t,p){
   if(t-this.last>450)this.reset();
   if(!p||this.side!=null&&p.side!==this.side)return false;
@@ -60,6 +64,13 @@ export class SetTracker{
    if(p.ratio==null||p.ratio<=0){this.reset();return false}
    this.estimate=true;
    progress=(.89-p.ratio/this.torso)/.29;
+  }
+  if(this.height===null&&p.height!=null&&p.height>.15&&this.value>=rest&&this.reverse===null)
+   this.height=p.height;
+  if(this.height!==null){
+   if(p.height==null){this.reset();return false}
+   this.estimate=true;
+   progress=(.90-p.height/this.height)/.14;
   }
   // Anchor each uninterrupted set to its first observed endpoint.
   if(this.reverse===null && (progress<=0||progress>=1))this.reverse=progress>=1;

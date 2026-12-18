@@ -15,3 +15,12 @@ for(const m of moves){
  assert.equal(readPose([],m,640,480,null),undefined);
 }
 console.log(moves.length,'presets passed full cycle, tracking loss, partial start and missing pose checks')
+const chair=moves.find(m=>m.id==='chair');
+function chairCycles(heights){
+ const tracker=new SetTracker(chair);
+ heights.forEach((height,i)=>tracker.step(i*100,{height,angle:170,side:0}));
+ return tracker.events.length;
+}
+assert.equal(chairCycles([.4,.38,.32,.29,.28,.35,.39]),1);
+assert.equal(chairCycles([.4,.38,.33,.32,.33,.35,.39]),0);
+assert.equal(chairCycles([.4,.38,.32,.29,null,.35,.39]),0);
