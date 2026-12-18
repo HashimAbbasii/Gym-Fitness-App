@@ -13,10 +13,10 @@ for(let i=0;i<6;i++){
  const bar=document.createElement('b');bar.style.animationDelay=-i*.29+'s';$('wave').append(bar)
 }
 let goal=12;
-function target(n){
+function target(n,persist=true){
  goal=Math.max(1,Math.min(99,n));text('goal',goal);
  text('repLabel','REPS / '+goal);
- if(mode==='idle'){try{localStorage.setItem('target-'+move.id,goal)}catch{}}
+ if(persist&&mode==='idle'){try{localStorage.setItem('target-'+move.id,goal)}catch{}}
  $('less').disabled=goal===1;$('more').disabled=goal===99;
 }
 $('less').onclick=()=>target(goal-1);
@@ -202,7 +202,7 @@ $('hero').addEventListener('click',e=>{
 
 const coach=trainer({
  records:()=>records,
- work:m=>pick(m||move),
+ work:(m,n)=>{pick(m||move);if(n)target(n,false)},
  history:()=>$('history').onclick(),
  browse:open=>{sheet('Exercise library');library(dialog,move,open)}
 });

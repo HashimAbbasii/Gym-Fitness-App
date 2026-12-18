@@ -67,3 +67,46 @@ nav{margin:14px 4px 0}
 @media(max-height:740px){.intro{margin:16px 0}.weight{margin:14px 0}.choices span{padding:9px 14px}.privacy{margin:14px 0}#trainer{padding-top:10px}#hero{min-height:224px}}
 @media(orientation:landscape) and (max-height:600px){footer{position:static}}
 @media(prefers-reduced-motion:reduce){#setupForm:before{animation:none}}
+/* Profile and daily coach */
+.steps,.tabs{display:flex;margin-top:21px;border-radius:20px;background:#262632;overflow:hidden}
+.steps i{background:var(--lime);height:4px;animation:grow .5s ease-out;transform-origin:left}
+@keyframes grow{from{transform:scaleX(0)}}
+.profileFields{display:grid;gap:15px}
+.profileFields label{display:grid;gap:7px;color:#dbd9e8;font-size:14px;font-weight:600;animation:up .38s backwards}
+.profileFields label:nth-child(2){animation-delay:.06s}
+.profileFields label:nth-child(3){animation-delay:.12s}
+.profileFields label:nth-child(4){animation-delay:.18s}
+.field,.profileFields select,.note,.coachTip,.meal,.foodHead{background:#1b1b26;border:1px solid #39384a;border-radius:17px;padding:15px}
+.field{display:flex;align-items:center;color:var(--purple);padding:10px 17px}
+.field input,.field #kg,.profileFields select{font:600 17px DM;color:white;width:100%;text-align:left}
+.field input,.field #kg{height:36px;min-width:0;background:none;outline:none;border:none;font-size:22px}
+.field:focus-within,.profileFields select:focus{outline:1px solid var(--lime)}
+.profileFields .check{display:flex;gap:12px;font-size:13px;font-weight:400;align-items:center}
+.check input{accent-color:var(--lime);width:22px;height:22px;flex:none}
+.actions,.rating{display:flex;gap:12px;align-items:center}
+#previous{flex:none;padding:15px;color:var(--purple)}
+.tabs{padding:4px;border:1px solid #373747;background:#191921}
+.tabs button{flex:1;padding:11px;border-radius:15px;color:#bbb9cc}
+.tabs .on{background:#38344c;color:white;animation:up .3s}
+.feature,.foodHead{animation:up .45s backwards}
+.totals div{animation:up .4s .18s backwards}
+.totals div:nth-child(2){animation-delay:.26s}
+.totals div:nth-child(3){animation-delay:.34s}
+.coachTip,.foodHead{background:linear-gradient(125deg,#302943,#1c1b27)}
+.coachTip p,.foodHead p,.meal p,.note,.profileFields p{font-size:13px;line-height:1.5;color:#ceccda}
+.coachTip p{margin-top:6px}
+.foodHead,.meal,.note{margin-top:13px}
+.foodHead{background:radial-gradient(ellipse at 100% 0,#554675,transparent 70%),#23202f;padding:20px}
+.foodHead h2{font:42px Sport;text-transform:uppercase;margin:8px 0}
+.energy,.meal div{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.energy{margin:14px 0 6px;border-top:1px solid #ffffff24;padding-top:14px;font-size:13px}
+.energy b{color:var(--lime);white-space:nowrap}
+.meal{animation:up .45s calc(var(--i)*70ms) backwards}
+.meal h3{margin:5px 0;font-size:21px;animation:up .3s}
+.meal button,.rating button{background:#302d40;color:#ded6ff;font-size:13px;padding:11px 14px;border-radius:13px}
+.meal div{margin-top:12px}
+.meal .like:disabled{color:var(--lime);opacity:1}
+.meal .swap{color:var(--lime)}
+.rating{justify-content:center;margin-bottom:18px;color:var(--purple);font-size:13px}
+.rating button{flex:none}
+@media(max-height:740px){.profileFields{gap:9px}.steps,.tabs{margin-top:10px}.recap{padding:5vh 0}}
