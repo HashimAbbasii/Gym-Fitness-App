@@ -80,7 +80,7 @@ export function voicePanel(root,form){
  };
  const hide=()=>{
   if(!form.isConnected){document.removeEventListener('visibilitychange',hide);return}
-  if(document.hidden&&phase!=='idle'){native()?.cancel();state('idle','Recording cancelled.')}
+  if(document.hidden&&phase!=='idle'&&phase!=='starting'){native()?.cancel();state('idle','Recording cancelled.')}
  };
  document.addEventListener('visibilitychange',hide);
 }

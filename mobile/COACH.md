@@ -1,10 +1,22 @@
-# TEMPO 0.12
+# TEMPO 0.14
 
 ## Standalone Android AI
 
-Install Tempo-0.12-debug.apk on an ARM64 Android device running Android 8 or later. No server, network, accounts, ADB or USB debugging is needed. Allow storage for the 1.13 GB APK, the installed app and at least 1.3 GB available after installation for model preparation. First use copies and verifies the bundled weights into app-private storage. Removing app data clears the model copy, profile and journals. Clearing the conversation removes its in-memory history.
+Install Tempo-0.14-debug.apk on an ARM64 Android device running Android 8 or later. No server, network, accounts, ADB or USB debugging is needed. Allow storage for the 1.17 GB APK, the installed app and at least 1.3 GB available after installation for model preparation. First use copies and verifies the bundled weights into app-private storage. Removing app data clears the model copy, profile and journals. Clearing the conversation removes its in-memory history.
 
 The chat uses the current workout, diet preference and up to five conversation messages. Calorie questions use a separate saved journal summary. A keyword check replaces generated calorie mentions with that summary. Generation runs on three CPU threads with a 2048-token context and up to 160 generated tokens. The model is mapped for each request and released afterward. Replies are plain text, cannot change the food log or workout and may be inaccurate. Devices under memory pressure may be slow or terminate the app. An unavailable model leaves a labeled plan summary. The old start-coach.ps1 PC launcher is for version 0.11 only.
+
+## Offline speech
+
+Open AI Coach. Tap Female or Male to hear a sample and enable Read replies. Stop audio interrupts the current sentence. Check Live coaching separately, or use Voice on/off on the workout screen. The speech engine uses the English CMU SLT and RMS voices. Roman Urdu pronunciation is approximate. Select English or experimental Urdu-to-English translation before tapping Mic. Grant the microphone permission, speak and tap Send audio, or let the 12-second limit end recording. Recognized text is submitted automatically. No wake word or continuous listening is used. Raw recordings stay in memory. Live coaching uses camera events and works without microphone permission.
+
+Inputs to the voice build under the same tools root are
+
+- [whisper.cpp 1.7.5](https://github.com/ggml-org/whisper.cpp/releases/tag/v1.7.5) extracted as whisper.cpp-1.7.5
+- [Flite 2.2](https://github.com/festvox/flite/releases/tag/v2.2) extracted as flite-2.2
+- [Whisper multilingual tiny Q5_1](https://huggingface.co/ggerganov/whisper.cpp/blob/main/ggml-tiny-q5_1.bin) as ggml-tiny-q5_1.bin plus the [model license](https://github.com/openai/whisper/blob/main/LICENSE) as whisper-model-license.txt
+
+Run node mobile/voice.test.mjs for cue timing. The camera test simulates the Java voice bridge. The desktop checkspeech target takes the tiny model and a 16 kHz mono signed 16-bit little-endian PCM file of up to 15 seconds. Verify real microphone permissions, noise, speaker playback and interruption on Android separately.
 
 ## Rebuild
 

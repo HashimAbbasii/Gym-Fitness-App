@@ -11,6 +11,14 @@ const dir=path.resolve(process.argv[2]||'D:/Development/TempoMobile')+path.sep,r
  return route.fulfill({path:root+name,contentType:({mjs:'text/javascript',js:'text/javascript',wasm:'application/wasm',task:'application/octet-stream'})[name.split('.').pop()]});
  });
  p.on('pageerror',e=>console.log('error',e.message));p.on('console',m=>{if(m.type()==='error')console.log(m.text().slice(0,200))});
+ await p.addInitScript(()=>{
+  window.spoken=[];
+  window.TempoVoice={
+   speak:(text,female)=>window.spoken.push({text,female}),silence(){},cancel(){},
+   listen:urdu=>{window.urdu=urdu;window.voiceEvent('listening','')},
+   finish:()=>{window.voiceEvent('processing','');window.voiceEvent('text','What exercise should I do next?')}
+  };
+ });
  await p.goto('https://tempo.invalid/index.html');
 
  p.setDefaultTimeout(4000);
@@ -41,7 +49,16 @@ const dir=path.resolve(process.argv[2]||'D:/Development/TempoMobile')+path.sep,r
  assert.match(await p.innerText('#pantry .quote'),/missing prices/);
  await p.locator('#pantry summary').last().click();await p.locator('#pantry summary').first().click();
  await p.locator('#pantry').scrollIntoViewIfNeeded();await shot('pantry');
- await p.click('#askCoach');await p.locator('.prompts button').first().click();
+ await p.click('#askCoach');
+ await p.click('[data-voice="male"]');await p.click('[data-voice="female"]');
+ assert.deepEqual(await p.evaluate(()=>window.spoken.map(x=>x.female)),[false,true]);
+ await p.check('#tempoLive');await p.selectOption('#spoken','ur');
+ await p.evaluate(()=>scrollTo(0,0));await shot('voice');
+ await p.click('#talk');assert.ok(await p.evaluate(()=>window.urdu));await p.click('#talk');
+ await p.waitForFunction(()=>window.spoken.some(x=>x.text.includes('10 reps this set')));
+ await p.click('#talk');await p.evaluate(()=>window.voiceEvent('error','Microphone denied'));
+ assert.match(await p.innerText('#listenStatus'),/denied/);
+ await p.locator('.prompts button').first().click();
  assert.match(await p.locator('#thread .assistant').last().innerText(),/10 reps this set/);
  await p.fill('#chatForm input','AJ MUJHE KIA KARNA CHEAYEAH');await p.click('#sendText');
  assert.match(await p.locator('#thread .assistant').last().innerText(),/Agle set mein 10 reps/);
@@ -80,6 +97,8 @@ const dir=path.resolve(process.argv[2]||'D:/Development/TempoMobile')+path.sep,r
  await p.click('#edit');await p.fill('#age','27');await p.click('#save');await p.click('#save');await p.click('#save');
  await p.click('#all');await p.locator('.exercise').first().click();
  assert.equal(await p.locator('#hero video').isVisible(),false);
+ assert.equal(await p.getAttribute('#voiceLive','aria-pressed'),'true');
+ await p.click('#voiceLive');assert.equal(await p.getAttribute('#voiceLive','aria-pressed'),'false');await p.click('#voiceLive');
  await p.click('#rear');assert.equal(await p.getAttribute('#rear','aria-pressed'),'true');
  await p.click('#selfie');await shot('work');
  const gap=()=>p.evaluate(()=>innerHeight-document.querySelector('#start').getBoundingClientRect().bottom);
@@ -88,7 +107,9 @@ const dir=path.resolve(process.argv[2]||'D:/Development/TempoMobile')+path.sep,r
  }
  await p.click('#start');await p.waitForSelector('body[data-mode=live]',{timeout:20000});
  await p.waitForTimeout(5500);console.log('live',await gap(),await p.innerText('#count'));await shot('live');
- await p.click('#start');await shot('recap');await p.waitForSelector('#backHome');
+ await p.click('#start');await shot('recap');
+ const spoken=await p.evaluate(()=>window.spoken.map(x=>x.text));console.log(spoken);
+ assert.ok(spoken.some(t=>t.includes('Get ready'))&&spoken.includes('1')&&spoken.some(t=>t.includes('Set complete')));await p.waitForSelector('#backHome');
  await p.click('#backHome');await p.waitForSelector('#train');
  assert.equal(true,await p.evaluate(()=>document.querySelector('video').srcObject===null));
  }finally{await b.close()}

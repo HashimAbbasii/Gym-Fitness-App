@@ -26,7 +26,12 @@ final class Speech {
     private static final int RATE=16000;
     Speech(MainActivity a,WebView w){app=a;web=w;}
     void resume(){foreground=true;}
-    void pause(){foreground=false;if(!awaiting)cancel();else silence();}
+    void pause(){
+        foreground=false;
+        if(awaiting){silence();return;}
+        cancel();
+        send(session,"error","Voice input paused. Tap the mic to start again.");
+    }
     void destroy(){cancel();pause();input.shutdownNow();output.shutdownNow();}
     @JavascriptInterface public void cancel(){
         ++session;recording=false;awaiting=false;generation.incrementAndGet();

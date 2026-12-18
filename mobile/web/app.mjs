@@ -168,7 +168,7 @@ function draw(t){
     if(!reduced)$('timer').animate([{transform:'scale(1.4)',opacity:0},{transform:'scale(1)',opacity:1}],280);
    }
    text('message','Starting in '+Math.ceil((origin-t)/1000)+' · '+move.view+' view');stageClear();return}
-  state('live');spokenCoach.start(t,move.cue)
+  state('live');spokenCoach.start(t,move.cue||move.name)
  }
  const seconds=Math.floor((t-origin)/1000);
  text('time',[Math.floor(seconds/60),seconds%60].map(n=>String(n).padStart(2,'0')).join(':'));

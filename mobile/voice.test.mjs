@@ -1,0 +1,14 @@
+import {liveCoach} from './web/voice.mjs';
+import assert from 'node:assert/strict';
+const out=[],coach=liveCoach(t=>out.push(t));
+coach.start(0,'Start');
+coach.observe(20,'Move left');
+coach.observe(300,'');
+coach.observe(5000,'Move left');
+coach.observe(7250,'Move left');
+coach.observe(7500,'Move left');
+coach.rep(9000,8,10);
+coach.rep(10100,9,10);
+coach.rep(11100,10,10);
+assert.deepEqual(out,['Start','Move left','8. Two left.','9','Target reached. 10 reps.']);
+console.log('Transient tracking, cooldown and rep cues passed');
