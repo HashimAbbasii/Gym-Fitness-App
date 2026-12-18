@@ -8,7 +8,7 @@ cv2.setNumThreads(1)
 def extract(row):
     name=row['key']
     out=root/(name+'.json')
-    path=root/(name+'.mp4')
+    path=root/(name+'.'+row.get('ext','mp4'))
     if not path.exists() or out.exists():return
     cap=cv2.VideoCapture(str(path))
     fps=cap.get(5)
@@ -35,6 +35,7 @@ def extract(row):
     if frames:
         out.write_text(json.dumps(dict(w=w,h=h,frames=frames)))
         print(name,len(frames),flush=True)
-rows=json.loads((root/'sources.json').read_text())
+index=Path(sys.argv[1]) if len(sys.argv)>1 else root/'sources.json'
+rows=json.loads(index.read_text())
 with ThreadPoolExecutor(3) as pool:list(pool.map(extract,rows))
 

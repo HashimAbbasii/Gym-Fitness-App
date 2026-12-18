@@ -20,16 +20,16 @@ function run(engine,clip,row){
 }
 const external={bench:4,seat_press:6,barcurl:7,back_squat:5,cable_row:5,pushdown:6,pulldown:5,db_row:9};
 const rows=[];
-for(const row of read(root+'sources.json')){
+for(const row of [...read(root+'sources.json'),...read(new URL('./demos.json',import.meta.url))]){
  const {key,id}=row;
  if(!fs.existsSync(root+key+'.json'))continue;
  if(process.argv.includes('--dev')&&!key.endsWith('_male'))continue;
  const clip=read(root+key+'.json');
- const label=key.endsWith('_wger')?(external[id]??null):labels[id]?.[Number(key.endsWith('_female'))]??null;
+ const label=row.label??(key.endsWith('_wger')?(external[id]??null):labels[id]?.[Number(key.endsWith('_female'))]??null);
  // The source called "Reverse Crunch" shows a seated knee tuck on a bench.
  // Keep the original test as a stress case, also replay with the visually matched preset.
  const before=run(original,clip,row),after=run(current,clip,row);
- if(id==='reverse'){
+ if(id==='reverse'&& !row.ext){
    row.exact=false;
    const seated={...row,id:'tuck',name:'Seated knee tuck',exact:true,replay:true};
    rows.push({...seated,label:null,before:run(original,clip,seated),after:run(current,clip,seated),frames:clip.frames.length});
@@ -38,7 +38,7 @@ for(const row of read(root+'sources.json')){
  if(process.argv.includes('--dev'))console.log(id,label,before.count,after.count,before.coverage,before.range.join('-'));
 }
 console.log(new Set(rows.map(r=>r.key)).size,'clips',new Set(rows.map(r=>r.id)).size,'presets');
-for(const sex of ['male','female','wger']){
+for(const sex of ['male','female','wger','sl']){
  const set=rows.filter(r=>r.key.endsWith('_'+sex)&&r.label!==null);
  console.log(sex,set.length,...['before','after'].map(which=>[set.filter(r=>r[which].count===r.label).length,set.reduce((n,r)=>n+Math.abs(r[which].count-r.label),0)]));
 }

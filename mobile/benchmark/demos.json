@@ -1,0 +1,52 @@
+[
+  {
+    "id": "chair",
+    "key": "chair_sl",
+    "page": "https://www.strengthlog.com/chair-squats/",
+    "url": "https://www.strengthlog.com/wp-content/uploads/2023/03/chair-squats.gif",
+    "exact": true,
+    "label": 1,
+    "ext": "gif",
+    "source": "StrengthLog"
+  },
+  {
+    "id": "db_squat",
+    "key": "db_squat_sl",
+    "page": "https://www.strengthlog.com/dumbbell-squat/",
+    "url": "https://www.strengthlog.com/wp-content/uploads/2024/10/dumbbell-squat.gif",
+    "exact": false,
+    "label": 1,
+    "ext": "gif",
+    "source": "StrengthLog"
+  },
+  {
+    "id": "deadlift",
+    "key": "deadlift_sl",
+    "page": "https://www.strengthlog.com/dumbbell-deadlift/",
+    "url": "https://www.strengthlog.com/wp-content/uploads/2020/10/dumbbell-deadlift.gif",
+    "exact": true,
+    "label": 1,
+    "ext": "gif",
+    "source": "StrengthLog"
+  },
+  {
+    "id": "close_push",
+    "key": "close_push_sl",
+    "page": "https://www.strengthlog.com/close-grip-push-up/",
+    "url": "https://www.strengthlog.com/wp-content/uploads/2022/09/close-grip-push-up.gif",
+    "exact": true,
+    "label": 1,
+    "ext": "gif",
+    "source": "StrengthLog"
+  },
+  {
+    "id": "overhead",
+    "key": "overhead_sl",
+    "page": "https://www.strengthlog.com/overhead-squat/",
+    "url": "https://www.strengthlog.com/wp-content/uploads/2024/04/overhead-squat.gif",
+    "exact": true,
+    "label": 1,
+    "ext": "gif",
+    "source": "StrengthLog"
+  }
+]
