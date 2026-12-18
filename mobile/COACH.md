@@ -4,7 +4,7 @@
 
 Install Tempo-0.12-debug.apk on an ARM64 Android device running Android 8 or later. No server, network, accounts, ADB or USB debugging is needed. Allow storage for the 1.13 GB APK, the installed app and at least 1.3 GB available after installation for model preparation. First use copies and verifies the bundled weights into app-private storage. Removing app data clears the model copy, profile and journals. Clearing the conversation removes its in-memory history.
 
-The chat uses the current plan, today's logged calories, recent food names and up to five conversation messages. Generation runs on three CPU threads with a 2048-token context and up to 160 generated tokens. The model is mapped for each request and released afterward. Replies are plain text, cannot change the food log or workout and may be inaccurate. Devices under memory pressure may be slow or terminate the app. An unavailable model leaves a labeled plan summary. The old start-coach.ps1 PC launcher is for version 0.11 only.
+The chat uses the current workout, diet preference and up to five conversation messages. Calorie questions use a separate saved journal summary. A keyword check replaces generated calorie mentions with that summary. Generation runs on three CPU threads with a 2048-token context and up to 160 generated tokens. The model is mapped for each request and released afterward. Replies are plain text, cannot change the food log or workout and may be inaccurate. Devices under memory pressure may be slow or terminate the app. An unavailable model leaves a labeled plan summary. The old start-coach.ps1 PC launcher is for version 0.11 only.
 
 ## Rebuild
 

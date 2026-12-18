@@ -21,3 +21,7 @@ assert.equal(bestMenu([[a,b]],{Banana:[90,0]})[0],b);
 assert.equal(bestMenu([[a,b]],{Apple:[0,200],Banana:[0,200]})[0],b);
 assert.equal(bestMenu([[a,b]],{Banana:[0,300]})[0],b);
 console.log('Stock, shared ingredients, incomplete prices and shopping estimates passed');
+
+import {safeAnswer} from './web/chat.mjs';
+assert.equal(safeAnswer('Aim to log 1000 calories','552 kcal logged'),'Saved food log\n552 kcal logged');
+assert.equal(safeAnswer('Goblet squat', 'food'),'Goblet squat');

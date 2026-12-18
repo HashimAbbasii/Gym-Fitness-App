@@ -2,6 +2,8 @@ import {entries,total,target} from './diary.mjs';
 import {goals,levels,diets,general} from './plans.mjs';
 let serial=0;
 const history=[];
+const mentionsEnergy=text=>/kcal|calor|calori|calory|kalori|کیلوری|\bcals?\b|energy intake|energy budget/i.test(text);
+export const safeAnswer=(text,summary)=>mentionsEnergy(text)?'Saved food log\n'+summary:text;
 export function resetChat(){history.length=0;serial++;window.tempoAnswer=null}
 export function payload(context,messages){
  const turns=[{role:'system',content:'You are Tempo, a concise fitness coach. Reply in simple English or Roman Urdu matching the user. Use only these facts for their plan and numbers. Do not invent goals, change calorie targets, prescribe diets or diagnose. Refer health concerns to a qualified professional. Give one practical next step. Stay on fitness and food. Keep under 75 words. '+context},...messages.slice(-5)];
@@ -10,8 +12,9 @@ export function payload(context,messages){
 export function chat(root,p,plan,day){
  const {list,next,progress}=plan;
  const workout=list.map(m=>m.name+' '+progress(m).reps+'/'+progress(m).target+' reps').join(', ')+'. Next: '+(next?.name||'complete');
- const energy=total(day)+' kcal logged'+(!general(p)&&target(p)?' of '+target(p)+' kcal':'')+'. '+entries(day).slice(-8).map(e=>e.name).join(', ');
- const context=[general(p)?'General guidance only, no weight management.':goals[p.goal],levels[p.level],diets[p.diet],workout,energy].join('. ');
+ const used=total(day),limit=general(p)?0:target(p);
+ const energy=used+' kcal logged'+(limit?' of '+limit+' kcal · '+Math.abs(limit-used)+(used>limit?' over':' left'):'')+'. '+entries(day).slice(-8).map(e=>e.name).join(', ');
+ const context=[general(p)?'General guidance only, no weight management.':goals[p.goal],levels[p.level],diets[p.diet],workout].join('. ');
  root.innerHTML=`<div class="intro"><small>ON DEVICE · OFFLINE</small><h1>Ask Tempo</h1></div>
  <p class="note">Your chat, plan and food summary stay on this phone. Replies can be wrong. For medical or diet decisions ask a qualified professional.</p>
  <div id="thread" aria-live="polite"></div>
@@ -32,6 +35,9 @@ export function chat(root,p,plan,day){
   e.preventDefault();
   const text=input.value.trim();if(!text||input.disabled)return;
   input.value='';bubble('user',text);
+  if(mentionsEnergy(text)){
+   bubble('assistant','Saved food log\n'+energy);form.scrollIntoView({block:'nearest'});return;
+  }
   const user={role:'user',content:text};
   const id=++serial,b=bubble('assistant pending','Thinking on your phone…');
   const controls=[...prompts,...form.elements];controls.forEach(x=>x.disabled=true);
@@ -41,7 +47,9 @@ export function chat(root,p,plan,day){
    if(n!==id||!b.isConnected||!b.classList.contains('pending'))return;
    clearTimeout(timer);b.classList.remove('pending');controls.forEach(x=>x.disabled=false);
    if(answer?.trim()){
-    b.textContent=answer;
+    b.textContent=safeAnswer(answer,energy);
+    form.scrollIntoView({block:'nearest'});
+    if(b.textContent!==answer)return;
     history.push(user,{role:'assistant',content:answer});history.splice(0,Math.max(0,history.length-12));
    }else b.textContent='AI unavailable · Saved summary\n'+(/food|kcal|calor|khana|diet|meal/i.test(text)?energy:workout);
    form.scrollIntoView({block:'nearest'});

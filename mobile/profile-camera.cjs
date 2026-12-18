@@ -43,6 +43,8 @@ const dir=path.resolve(process.argv[2]||'D:/Development/TempoMobile')+path.sep,r
  await p.locator('#pantry').scrollIntoViewIfNeeded();await shot('pantry');
  await p.click('#askCoach');await p.locator('.prompts button').first().click();
  assert.match(await p.innerText('#thread'),/AI unavailable/);
+ await p.locator('.prompts button').nth(1).click();
+ assert.match(await p.locator('#thread .assistant').last().innerText(),/Saved food log.*2200 kcal/s);
  await p.evaluate(()=>window.TempoLocal={ask:(id,msg)=>window.tempoAnswer(id,msg.split('<|im_start|>user\n').at(-1).split('<|im_end|>')[0])});
  await p.fill('#chatForm input','<b>My workout</b>');await p.click('#chatForm button');
  assert.equal(await p.locator('#thread .assistant').last().innerText(),'<b>My workout</b>');
@@ -62,7 +64,7 @@ const dir=path.resolve(process.argv[2]||'D:/Development/TempoMobile')+path.sep,r
    await p.fill('#chatForm input',question);await p.click('#chatForm button');
    await p.waitForSelector('#chatForm input:enabled',{timeout:98000});
    const result=await p.locator('#thread .assistant').last().innerText();
-   assert.ok(result.length>5&&!result.includes('AI unavailable'));console.log(result);
+   assert.ok(result.length>5&&!/AI unavailable|Saved food log/.test(result));console.log(result);
   }
   await shot('chat');
  }
