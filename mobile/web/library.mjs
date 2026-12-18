@@ -67,6 +67,6 @@ core('kneelift','Standing knee drive',H,'stand',(k,d)=>({q:d===1?5+104*k:3,s:d==
 core('tuck','Seated knee tuck',['H',108,65],'longseat',k=>({tilt:-35+18*k,q:93+48*k,s:80-64*k,u:-29,f:-14}));
 core('reverse','Reverse crunch',['H',110,66],'back',k=>({y:116-11*k,tilt:-90-8*k,q:155+65*k,s:75+49*k,u:90,f:90}));
 core('climber','Mountain climber',H,'plank',(k,d)=>({tilt:74,y:83,u:0,f:5,q:d===1?-74+123*k:-74,s:d===1?-74+13*k:-74}));
-core('knees','Lying knee tuck',['H',146,82],'back',k=>({q:100+98*k,s:81-21*k,u:90,f:91}));
+core('knees','Lying knee tuck',['H',138,109],'back',k=>({q:100+98*k,s:81-21*k,u:90,f:91}));
 core('vup','V-up',['H',145,87],'back',k=>({tilt:-84+53*k,q:96+51*k,s:93+51*k,u:253-100*k,f:250-105*k}));
 export const presets=new Map(rows.map(m=>[m.id,m]));
