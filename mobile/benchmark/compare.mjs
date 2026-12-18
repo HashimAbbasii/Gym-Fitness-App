@@ -9,6 +9,8 @@ const candidate=next?current:v04;
 const root='D:/AI_Datasets/Beta52/';
 const read=f=>JSON.parse(fs.readFileSync(f,'utf8'));
 const labels=read(new URL('./counts.json',import.meta.url));
+const extra=next?read(new URL('./video05.json',import.meta.url)):[];
+if(next)labels.hamstring=[4,3]; // Independent frame recount of original clips
 function run(engine,clip,row){
  const move=engine.moves.find(m=>m.id===row.id);
  const track=new engine.SetTracker(move);
@@ -24,12 +26,12 @@ function run(engine,clip,row){
 }
 const external={bench:4,seat_press:6,barcurl:7,back_squat:5,cable_row:5,pushdown:6,pulldown:5,db_row:9};
 const rows=[];
-for(const row of [...read(root+'sources.json'),...read(new URL('./demos.json',import.meta.url))]){
+for(const row of [...read(root+'sources.json'),...read(new URL('./demos.json',import.meta.url)),...extra]){
  const {key,id}=row;
- if(!fs.existsSync(root+key+'.json'))continue;
+ if(!fs.existsSync(root+key+'.json')){if(extra.includes(row))throw Error('Missing '+key);continue;}
  if(process.argv.includes('--dev')&&!key.endsWith('_male'))continue;
  const clip=read(root+key+'.json');
- const label=row.label??(key.endsWith('_wger')?(external[id]??null):labels[id]?.[Number(key.endsWith('_female'))]??null);
+ const label=row.ext?row.label:(key.endsWith('_wger')?(external[id]??null):labels[id]?.[Number(key.endsWith('_female'))]??null);
  // The source called "Reverse Crunch" shows a seated knee tuck on a bench.
  // Keep the original test as a stress case, also replay with the visually matched preset.
  const before=run(original,clip,row),after=run(candidate,clip,row);
@@ -39,6 +41,7 @@ for(const row of [...read(root+'sources.json'),...read(new URL('./demos.json',im
    rows.push({...seated,label:null,before:run(original,clip,seated),after:run(candidate,clip,seated),frames:clip.frames.length});
  }
  rows.push({...row,label,before,after,frames:clip.frames.length});
+ if(extra.includes(row))console.log(key,label,before.count,after.count,after.coverage,after.range);
  if(process.argv.includes('--dev'))console.log(id,label,before.count,after.count,before.coverage,before.range.join('-'));
 }
 console.log(new Set(rows.map(r=>r.key)).size,'clips',new Set(rows.map(r=>r.id)).size,'presets');

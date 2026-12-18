@@ -1,0 +1,126 @@
+[
+  {
+    "key": "wall_pt",
+    "id": "wall",
+    "page": "https://na.physitrack.com/home-exercise-video/wall-squat",
+    "url": "https://media.physitrack.com/exercises/4f10787a-b905-4f48-b950-5ac63a7a6d6b/en/video_1280x720.mp4",
+    "source": "Physitrack",
+    "ext": "mp4",
+    "label": 4,
+    "exact": true
+  },
+  {
+    "key": "seatcurl_pt",
+    "id": "seatcurl",
+    "page": "https://na.physitrack.com/home-exercise-video/biceps-curls---seated-with-dumbbells",
+    "url": "https://media.physitrack.com/exercises/ff85fd42-042a-440c-99d9-8beb1ba3546d/en/video_1280x720.mp4",
+    "source": "Physitrack",
+    "ext": "mp4",
+    "label": 3,
+    "exact": true
+  },
+  {
+    "key": "vup_pt",
+    "id": "vup",
+    "page": "https://au.physitrack.com/home-exercise-video/jack-knife-sit-ups-%2528v-ups%2529-version-1",
+    "url": "https://media.physitrack.com/exercises/631871f9-4fcd-4fb7-a696-f7d2f457f84f/en/video_1280x720.mp4",
+    "source": "Physitrack",
+    "ext": "mp4",
+    "label": 4,
+    "exact": true
+  },
+  {
+    "key": "goblet_pt",
+    "id": "goblet",
+    "page": "https://us.physitrack.com/home-exercise-video/goblet-squat",
+    "url": "https://media.physitrack.com/exercises/7bc65945-3fa7-442b-886f-f1dc4ab07ecf/en/video_1280x720.mp4",
+    "source": "Physitrack",
+    "ext": "mp4",
+    "label": 3,
+    "exact": true
+  },
+  {
+    "key": "bench_pt",
+    "id": "bench",
+    "page": "https://us.physitrack.com/home-exercise-video/barbell-bench-press",
+    "url": "https://media.physitrack.com/exercises/bca327e0-856b-4bc3-8e44-faf6f6db7ef0/en/video_720p.mp4",
+    "source": "Physitrack",
+    "ext": "mp4",
+    "label": null,
+    "exact": true
+  },
+  {
+    "key": "hamstring_pt",
+    "id": "hamstring",
+    "page": "https://us.physitrack.com/home-exercise-video/active-knee-flexion-in-standing",
+    "url": "https://media.physitrack.com/exercises/e33f2fd0-1f25-4237-bf1d-7003d476ad1c/en/video_1280x720.mp4",
+    "source": "Physitrack",
+    "ext": "mp4",
+    "label": 3,
+    "exact": true,
+    "variant": "Hand support for balance"
+  },
+  {
+    "key": "db_squat_pt2",
+    "id": "db_squat",
+    "page": "https://ie.physitrack.com/home-exercise-video/squat-with-dumbbells",
+    "url": "https://media.physitrack.com/exercises/706b99e3-7a58-4202-a8bb-1a232b9fb9b3/en/video_1280x720.mp4",
+    "source": "Physitrack",
+    "ext": "mp4",
+    "label": 4,
+    "exact": true
+  },
+  {
+    "key": "scaption_pt2",
+    "id": "scaption",
+    "page": "https://us.physitrack.com/home-exercise-video/scaption-with-dumbbell",
+    "url": "https://media.physitrack.com/exercises/9094f03e-dd4d-497b-91ce-82a793b804d7/en/video_1280x720.mp4",
+    "source": "Physitrack",
+    "ext": "mp4",
+    "label": 2,
+    "exact": true
+  },
+  {
+    "key": "kick_pt2",
+    "id": "kick",
+    "page": "https://us.physitrack.com/home-exercise-video/hip-extension-in-standing-with-support",
+    "url": "https://media.physitrack.com/exercises/2e9aa910-2128-4846-baea-1caaa88e7ff7/en/video_1280x720.mp4",
+    "source": "Physitrack",
+    "ext": "mp4",
+    "label": 3,
+    "exact": true,
+    "variant": "Hand support for balance"
+  },
+  {
+    "key": "kneelift_pt3",
+    "id": "kneelift",
+    "page": "https://us.physitrack.com/home-exercise-video/active-hip-flexion-in-standing",
+    "url": "https://media.physitrack.com/exercises/ce8273bd-ce21-4877-8812-a7da0eaa123d/en/video_1280x720.mp4",
+    "source": "Physitrack",
+    "ext": "mp4",
+    "label": 3,
+    "exact": true,
+    "variant": "Hand support for balance"
+  },
+  {
+    "key": "knees_pt2",
+    "id": "knees",
+    "page": "https://ca.physitrack.com/home-exercise-video/table-top-bilateral-ll-extension",
+    "url": "https://media.physitrack.com/exercises/e72da897-39c3-42d7-82d2-8e79faab0c18/en/video_1280x720.mp4",
+    "source": "Physitrack",
+    "ext": "mp4",
+    "label": 4,
+    "exact": true,
+    "variant": "Supine bilateral extension to tabletop, camera cuts"
+  },
+  {
+    "key": "reverse_lt",
+    "id": "reverse",
+    "ext": "mp4",
+    "source": "Life Time",
+    "url": "https://experiencelife.lifetime.life/wp-content/uploads/2021/06/etin21385450-inline-reverse-crunch-1.mp4",
+    "page": "https://experiencelife.lifetime.life/article/coach-anikas-fat-burning-fourth-of-july-workout/",
+    "label": 3,
+    "exact": true
+  }
+]
