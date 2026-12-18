@@ -35,6 +35,12 @@ const dir=path.resolve(process.argv[2]||'D:/Development/TempoMobile')+path.sep,r
  await p.click('#logged summary');await p.click('#logged button');assert.match(await p.innerText('#consumed'),/^0 kcal/i);
  await p.locator('.recordMeal').first().click();
  assert.ok(parseInt(await p.innerText('#consumed'))>0);
+ await p.locator('#pantry summary').last().click();
+ await p.fill('#cash','600');await p.fill('[aria-label="Apple Have g"]','350');
+ await p.click('#pantry button');assert.equal(await p.locator('.meal').count(),4);
+ assert.match(await p.innerText('#pantry .quote'),/missing prices/);
+ await p.locator('#pantry summary').last().click();await p.locator('#pantry summary').first().click();
+ await p.locator('#pantry').scrollIntoViewIfNeeded();await shot('pantry');
  await p.click('#askCoach');await p.locator('.prompts button').first().click();
  assert.match(await p.innerText('#thread'),/AI unavailable/);
  await p.evaluate(()=>window.TempoLocal={ask:(id,msg)=>window.tempoAnswer(id,msg.split('<|im_start|>user\n').at(-1).split('<|im_end|>')[0])});

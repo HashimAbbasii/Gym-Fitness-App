@@ -12,3 +12,12 @@ for(const target of [1200,2000,3500,5000]){
  });
 }
 console.log(Object.keys(catalog).length,'foods, portions, dates and removals passed');
+
+import {basket,bestMenu} from './web/pantry.mjs';
+const a={items:[['Apple',150]]},b={items:[['Banana',90]]};
+assert.deepEqual(basket([a,a],{Apple:[200,300]}),{need:[['Apple',100]],unknown:0,cost:30});
+assert.equal(basket([a],{}).unknown,1);
+assert.equal(bestMenu([[a,b]],{Banana:[90,0]})[0],b);
+assert.equal(bestMenu([[a,b]],{Apple:[0,200],Banana:[0,200]})[0],b);
+assert.equal(bestMenu([[a,b]],{Banana:[0,300]})[0],b);
+console.log('Stock, shared ingredients, incomplete prices and shopping estimates passed');

@@ -43,7 +43,7 @@ export function recipe(name,i,target){
  const sum=items=>items.reduce((n,[key,g])=>n+kcal(key,g),0);
  const ratio=target?target*[.25,.30,.12,.33][i]/sum(base):1;
  const items=base.map(([key,g])=>[key,Math.max(1,Math.round(g*ratio))]);
- return {name,detail:items.map(([k,g])=>k+' '+g+'g ('+kcal(k,g)+' kcal)').join(' · '),cal:sum(items)};
+ return {name,items,detail:items.map(([k,g])=>k+' '+g+'g ('+kcal(k,g)+' kcal)').join(' · '),cal:sum(items)};
 }
 export function entries(day){
  try{return JSON.parse(localStorage.tempoFood||'[]').filter(x=>x.day===day&&x.cal>0)}catch{return []}
@@ -53,6 +53,6 @@ export const target=p=>localStorage.tempoTargetKey===JSON.stringify(p)?Number(lo
 export function change(day,item,index){
  const all=JSON.parse(localStorage.tempoFood||'[]');
  const list=entries(day);
- if(item)list.push({...item,day});else list.splice(index,1);
+ if(item)list.push({name:item.name,detail:item.detail,cal:item.cal,day});else list.splice(index,1);
  localStorage.tempoFood=JSON.stringify([...all.filter(x=>x.day!==day&&x.day>=day-365),...list]);
 }
