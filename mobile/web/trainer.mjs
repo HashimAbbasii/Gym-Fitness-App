@@ -4,7 +4,7 @@ import {preview} from './art.mjs';
 import {goals,levels,routine,feedback,valid,general} from './plans.mjs';
 import {wizard} from './wizard.mjs';
 import {total as calories,target as budget} from './diary.mjs';
-import {chat} from './chat.mjs';
+import {chat,resetChat} from './chat.mjs';
 import {nutrition} from './nutrition.mjs';
 const day=()=>{const d=new Date();return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000};
 const $=id=>document.getElementById(id);
@@ -46,10 +46,20 @@ export function trainer({records,work,history,browse}){
   }
   draw(0);
  }
+ let lastDay=day();
+ function checkDay(){
+  if(document.hidden||lastDay===day())return;
+  lastDay=day();resetChat();
+  if(screen==='dashboard')dashboard();
+  if(screen==='food')mealsPage();
+  if(screen==='chat')coachPage();
+ }
+ document.addEventListener('visibilitychange',checkDay);
+ setInterval(checkDay,30000);
  function setup(){
   show('setup','');
   wizardBack=wizard(root,logo,profile,p=>{
-   profile=p;session=null;
+   resetChat();profile=p;session=null;
    try{localStorage.tempoProfile=JSON.stringify(profile)}catch{}
    dashboard();
   },dashboard);

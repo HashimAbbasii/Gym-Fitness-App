@@ -2,6 +2,7 @@ import {entries,total,target} from './diary.mjs';
 import {goals,levels,diets,general} from './plans.mjs';
 let serial=0;
 const history=[];
+export function resetChat(){history.length=0;serial++;window.tempoAnswer=null}
 export function payload(context,messages){
  return JSON.stringify({model:'tempo',temperature:.35,max_tokens:200,stream:false,
  messages:[{role:'system',content:'You are Tempo, a concise fitness coach. Reply in simple English or Roman Urdu matching the user. Use only these facts for their plan and numbers. Do not invent goals, change calorie targets, prescribe diets or diagnose. Refer health concerns to a qualified professional. Give one practical next step. Stay on fitness and food. Keep under 75 words. '+context},...messages.slice(-7)]});

@@ -145,3 +145,10 @@ nav{margin:14px 4px 0}
 .prompts button{border-radius:16px;background:#272632;color:#d9cdff;padding:10px;font-size:12px}
 #chatForm{position:sticky;bottom:var(--bottom);background:#111118;border-radius:13px}
 .pending{color:var(--lime)}
+
+#sizes{margin:10px 0}
+#sizes button{flex:1}
+#logged details{padding:10px;background:#111119}
+#logged button{color:#ffbbb1;padding-bottom:4px;border:0}
+.journal select{width:100%;background:#2c2b3a;color:white;border:0;padding:12px;font:inherit;border-radius:12px}
+.insights+.coachTip{margin-top:12px}

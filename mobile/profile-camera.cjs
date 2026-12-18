@@ -27,12 +27,12 @@ const dir=path.resolve(process.argv[2]||'D:/Development/TempoMobile')+path.sep,r
  await shot('dashboard');await p.click('#nutrition');await shot('nutrition');
  assert.equal(await p.locator('.meal').count(),4);const h=p.locator('.meal h3').first(),name=await h.innerText();
  await p.locator('.swap').first().click();assert.notEqual(await h.innerText(),name);await p.locator('.like').first().click();
- await p.click('.journal summary');await p.fill('#budget input','2200');await p.click('#budget button');
+ await p.click('.journal summary');await p.selectOption('.journal select','1.6');assert.equal(await p.inputValue('#budget input'),'2712');await p.fill('#budget input','2200');await p.click('#budget button');
  await p.click('#browseFoods');await p.fill('#query','roti');await p.click('#results button');
- await p.fill('#grams','80');await shot('portion');await p.click('#add');
+ await p.locator('#sizes button').nth(2).click();assert.equal(await p.inputValue('#grams'),'80');await shot('portion');await p.click('#add');
  assert.match(await p.innerText('#consumed'),/216 kcal/i);
  await p.reload();await p.click('#fuel');assert.match(await p.innerText('#balance'),/1984 left/);
- await p.click('#logged button');assert.match(await p.innerText('#consumed'),/^0 kcal/i);
+ await p.click('#logged summary');await p.click('#logged button');assert.match(await p.innerText('#consumed'),/^0 kcal/i);
  await p.locator('.recordMeal').first().click();
  assert.ok(parseInt(await p.innerText('#consumed'))>0);
  await p.click('#askCoach');await p.locator('.prompts button').first().click();

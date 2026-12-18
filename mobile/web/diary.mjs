@@ -29,13 +29,21 @@ const recipes={
  'Palak paneer':'Spinach:180|Paneer:100|Roti / chapati:80|Oil / ghee',
  'Fish & potatoes':'Grilled fish:200|Potatoes:260|Green beans|Oil / ghee'
 };
+const aliases={
+ 'White rice':'chawal chawal chaval', 'Brown rice':'chawal chaval','Plain yogurt':'dahi yoghurt',
+ 'Egg':'anda anday andaay','Milk':'doodh dudh','Masoor dal':'daal lentils','Chicken breast':'murghi murgh',
+ 'Potatoes':'aloo potato','Chickpeas':'chana channay','Kidney beans':'rajma','Grilled fish':'machli',
+ 'Spinach':'palak','Banana':'kela','Apple':'saib seb','Sugar':'cheeni','Almonds':'badam','Dates':'khajoor',
+ 'Chai with sugar ≈':'tea','Roti / chapati':'chapatti phulka','Dry oats':'oatmeal'
+};
+export const matches=(name,q)=>(name+' '+(aliases[name]||'')).toLowerCase().includes(q.trim().toLowerCase());
 export const kcal=(name,g)=>Math.round(catalog[name][0]*g/100);
 export function recipe(name,i,target){
  const base=recipes[name].split('|').map(s=>{const [key,g]=s.split(':');return [key,+g||catalog[key][1]]});
  const sum=items=>items.reduce((n,[key,g])=>n+kcal(key,g),0);
  const ratio=target?target*[.25,.30,.12,.33][i]/sum(base):1;
  const items=base.map(([key,g])=>[key,Math.max(1,Math.round(g*ratio))]);
- return {name,detail:items.map(([k,g])=>k+' '+g+'g').join(' · '),cal:sum(items)};
+ return {name,detail:items.map(([k,g])=>k+' '+g+'g ('+kcal(k,g)+' kcal)').join(' · '),cal:sum(items)};
 }
 export function entries(day){
  try{return JSON.parse(localStorage.tempoFood||'[]').filter(x=>x.day===day&&x.cal>0)}catch{return []}
