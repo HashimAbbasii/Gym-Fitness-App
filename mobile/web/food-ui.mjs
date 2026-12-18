@@ -1,0 +1,52 @@
+import {catalog,entries,change,total,target,kcal} from './diary.mjs';
+import {general} from './plans.mjs';
+export function journal(root,p,day,reload){
+ const goal=general(p)?0:target(p);
+ root.innerHTML=`<section class="foodHead journal"><small>DAILY ENERGY · KCAL</small>
+ <h2 id="consumed" aria-live="polite"></h2><div class="meter"><i></i></div><p id="balance"></p>
+ <button id="browseFoods" class="primary">＋ Log food</button>
+ <div id="picker" hidden><input id="query" placeholder="Search roti, rice, chai…" aria-label="Search food">
+ <div id="results"></div><form id="portion" hidden><b id="picked"></b><label>Grams <input type="number" required min="1" max="5000" id="grams"></label><button class="primary" id="add"></button></form>
+ <p>Estimated kcal · edible weight, cooked unless marked dry. ≈ varies by recipe. Include extra oils separately.</p></div>
+ <div id="logged"></div>
+ ${general(p)?'':'<details><summary>Daily target · '+(goal||'Set kcal')+'</summary><p>Enter an agreed daily intake for your goal. Portions scale to this budget. Leave blank to reset.</p><form id="budget"><input type="number" aria-label="Daily kcal" min="1200" max="5000" placeholder="kcal per day" value="'+(goal||'')+'"><button>Save</button></form></details>'}</section>`;
+ const $=id=>root.querySelector('#'+id);
+ function update(){
+  const used=total(day);
+  $('consumed').textContent=used+' kcal logged';
+  root.querySelector('.meter').hidden=!goal;
+  root.querySelector('.meter i').style.width=Math.min(100,100*used/(goal||1))+'%';
+  $('balance').textContent=goal?Math.abs(goal-used)+(used>goal?' over':' left')+' · '+goal+' kcal target':'Today · '+entries(day).length+' entries';
+  $('logged').replaceChildren();
+  entries(day).forEach(({name,detail,cal},i)=>{
+   const row=document.createElement('button');
+   row.textContent=name+' · '+cal+' kcal ×';row.title=detail;row.setAttribute('aria-label','Remove '+name+' '+detail);
+   row.onclick=()=>{change(day,null,i);update()};$('logged').append(row);
+  });
+ }
+ function add(item){change(day,item);update();$('picker').hidden=true;root.scrollIntoView({block:'start'})}
+ if($('budget'))$('budget').onsubmit=e=>{
+  e.preventDefault();localStorage.tempoKcal=e.target.elements[0].value;
+  localStorage.tempoTargetKey=JSON.stringify(p);reload();
+ };
+ let selected;
+ function search(){
+  $('results').replaceChildren();$('portion').hidden=true;
+  for(const [name,[,g]] of Object.entries(catalog)){
+   if(!name.toLowerCase().includes($('query').value.trim().toLowerCase()))continue;
+   const btn=document.createElement('button');
+   btn.textContent=name+' · '+g+'g · '+kcal(name,g)+' kcal';
+   btn.onclick=()=>{
+    selected=name;$('portion').hidden=false;$('picked').textContent=name+' · '+catalog[name][0]+' kcal / 100g';
+    $('grams').value=g;$('grams').oninput();$('portion').scrollIntoView({block:'nearest'});
+   };
+   $('results').append(btn);
+  }
+  if(!$('results').children.length)$('results').textContent='No matching food';
+ }
+ $('query').oninput=search;
+ $('browseFoods').onclick=()=>{$('picker').hidden=!$('picker').hidden;search()};
+ $('grams').oninput=()=>{$('add').textContent='Log '+kcal(selected,+$('grams').value)+' kcal'};
+ $('portion').onsubmit=e=>{e.preventDefault();const g=+$('grams').value;add({name:selected+' '+g+'g',detail:g+'g',cal:kcal(selected,g)})};
+ update();return add;
+}
