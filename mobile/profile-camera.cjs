@@ -40,6 +40,22 @@ const dir=path.resolve(process.argv[2]||'D:/Development/TempoMobile')+path.sep,r
  await p.evaluate(()=>window.TempoLocal={ask:(id,msg)=>window.tempoAnswer(id,JSON.parse(msg).messages.at(-1).content)});
  await p.fill('#chatForm input','<b>My workout</b>');await p.click('#chatForm button');
  assert.equal(await p.locator('#thread .assistant').last().innerText(),'<b>My workout</b>');
+ if(process.env.TEMPO_TEST_LOCAL==='1'){
+  await p.click('#clearChat');
+  await p.exposeFunction('replyOnPC',async body=>{
+   const response=await fetch('http://127.0.0.1:18765/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json'},body});
+   assert.equal(response.status,200);
+   return (await response.json()).choices[0].message.content;
+  });
+  await p.evaluate(()=>window.TempoLocal={ask:async(id,msg)=>window.tempoAnswer(id,await window.replyOnPC(msg))});
+  for(const question of ['What is my next move and how many reps are planned in total for it?', 'Give me one form cue for that exercise.']){
+   await p.fill('#chatForm input',question);await p.click('#chatForm button');
+   await p.waitForSelector('#chatForm input:enabled',{timeout:98000});
+   const result=await p.locator('#thread .assistant').last().innerText();
+   assert.ok(result.length>5&&!result.includes('AI offline'));console.log(result);
+  }
+  await shot('chat');
+ }
  await p.reload();await shot('progress');await p.click('#train');assert.equal(await p.innerText('#goal'),'10');await p.click('#home');
  await p.click('#edit');await p.fill('#age','17');await p.click('#save');await p.click('#save');await p.click('#save');await p.click('#nutrition');
  assert.equal(await p.locator('.energy').count(),0);
