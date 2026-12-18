@@ -1,7 +1,11 @@
 import fs from 'node:fs';
 
 import * as current from '../web/engine.mjs';
-import * as original from './v03/engine.mjs';
+import * as v03 from './v03/engine.mjs';
+import * as v04 from './v04/engine.mjs';
+const next=process.argv.includes('--v05');
+const original=next?v04:v03;
+const candidate=next?current:v04;
 const root='D:/AI_Datasets/Beta52/';
 const read=f=>JSON.parse(fs.readFileSync(f,'utf8'));
 const labels=read(new URL('./counts.json',import.meta.url));
@@ -28,11 +32,11 @@ for(const row of [...read(root+'sources.json'),...read(new URL('./demos.json',im
  const label=row.label??(key.endsWith('_wger')?(external[id]??null):labels[id]?.[Number(key.endsWith('_female'))]??null);
  // The source called "Reverse Crunch" shows a seated knee tuck on a bench.
  // Keep the original test as a stress case, also replay with the visually matched preset.
- const before=run(original,clip,row),after=run(current,clip,row);
+ const before=run(original,clip,row),after=run(candidate,clip,row);
  if(id==='reverse'&& !row.ext){
    row.exact=false;
    const seated={...row,id:'tuck',name:'Seated knee tuck',exact:true,replay:true};
-   rows.push({...seated,label:null,before:run(original,clip,seated),after:run(current,clip,seated),frames:clip.frames.length});
+   rows.push({...seated,label:null,before:run(original,clip,seated),after:run(candidate,clip,seated),frames:clip.frames.length});
  }
  rows.push({...row,label,before,after,frames:clip.frames.length});
  if(process.argv.includes('--dev'))console.log(id,label,before.count,after.count,before.coverage,before.range.join('-'));
@@ -42,13 +46,13 @@ for(const sex of ['male','female','wger','sl']){
  const set=rows.filter(r=>r.key.endsWith('_'+sex)&&r.label!==null);
  console.log(sex,set.length,...['before','after'].map(which=>[set.filter(r=>r[which].count===r.label).length,set.reduce((n,r)=>n+Math.abs(r[which].count-r.label),0)]));
 }
-if(!process.argv.includes('--dev'))fs.writeFileSync(root+'comparison04.json',JSON.stringify(rows,null,2));
+if(!process.argv.includes('--dev'))fs.writeFileSync(root+(next?'comparison05.json':'comparison04.json'),JSON.stringify(rows,null,2));
 
 for(const r of rows)if(r.label!=null&&(r.label!==r.after.count||r.before.count!==r.after.count))
  console.log(r.key,r.label,r.before.count,'->',r.after.count,r.after.coverage,r.after.range.join('-'));
 if(!process.argv.includes('--dev')){
  const scored=rows.filter(r=>r.label!=null);
- const report=['# Android rep replay 0.4','',
+ const report=['# Android rep replay '+(next?'0.5':'0.4'),'',
  'Counts are visually annotated tuning results. They measure whole-clip rep totals only. These clips were used to adjust the counter. Fresh phone footage is needed to estimate generalization.','',
  'Replayed '+new Set(rows.map(r=>r.key)).size+' unique recordings including short GIFs. Scored '+scored.length+' clips covering '+new Set(scored.map(r=>r.id)).size+' presets. Other clips have no reference count.','',
  '| Group | Version | Correct totals | Mean absolute error (reps) |','|---|---|---:|---:|'];
@@ -56,10 +60,10 @@ if(!process.argv.includes('--dev')){
   for(const k of ['before','after']){
    const hits=set.filter(r=>r[k].count===r.label).length;
    const error=set.reduce((n,r)=>n+Math.abs(r[k].count-r.label),0);
-   report.push('| '+[name,k==='before'?'0.3':'0.4',hits+'/'+set.length,(error/set.length).toFixed(2)].join(' | ')+' |');
+   report.push('| '+[name,next?(k==='before'?'0.4':'0.5'):(k==='before'?'0.3':'0.4'),hits+'/'+set.length,(error/set.length).toFixed(2)].join(' | ')+' |');
   }
  }
- report.push('','[Video reference index](videos.md)','','| Clip | Match | Reference | 0.3 | 0.4 | Visible frames (%) |','|---|---|---:|---:|---:|---:|');
+ report.push('','[Video reference index](videos.md)','','| Clip | Match | Reference | '+(next?'0.4 | 0.5':'0.3 | 0.4')+' | Visible frames (%) |','|---|---|---:|---:|---:|---:|');
  for(const r of scored)report.push('| '+[r.key,r.exact?'yes':'proxy',r.label,r.before.count,r.after.count,r.after.coverage].join(' | ')+' |');
- fs.writeFileSync(new URL('./replay04.md',import.meta.url),report.join('\n')+'\n');
+ fs.writeFileSync(new URL(next?'./replay05.md':'./replay04.md',import.meta.url),report.join('\n')+'\n');
 }
