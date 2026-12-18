@@ -3,6 +3,7 @@ import {preview} from './art.mjs';
 
 import {goals,levels,routine,feedback,valid,general} from './plans.mjs';
 import {wizard} from './wizard.mjs';
+import {total as calories,target as budget} from './diary.mjs';
 import {nutrition} from './nutrition.mjs';
 const day=()=>{const d=new Date();return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000};
 const $=id=>document.getElementById(id);
@@ -83,6 +84,15 @@ export function trainer({records,work,history,browse}){
   const seconds=done.reduce((n,r)=>{const [m,s]=r.time.split(':').map(Number);return n+m*60+s},0);
   const duration=[Math.floor(seconds/60),seconds%60].map(n=>String(n).padStart(2,'0')).join(':');
   const current=next||list[0];
+  const reps=list.reduce((sum,m)=>sum+Math.min(progress(m).reps,progress(m).target),0);
+  const goal=list.length*session.sets*session.reps;
+  const percent=Math.round(100*reps/goal);
+  const used=calories(day()),limit=general(profile)?0:budget(profile);
+  const week=Array.from({length:7},(_,i)=>{
+   const date=new Date();date.setDate(date.getDate()-6+i);
+   return [date.toLocaleDateString('en-US',{weekday:'short'}),records().filter(r=>r.date===date.toLocaleDateString()).reduce((s,r)=>s+r.count,0)];
+  });
+  const peak=Math.max(1,...week.map(([,n])=>n));
   const equipment=session.db?'Dumbbells':'Bodyweight';
   show('dashboard','<header>'+logo+'<button id="edit">'+profile.kg+' kg &nbsp; · &nbsp; Edit ↗</button></header>'+
    '<div class="tabs"><button class="on">Workout</button><button id="nutrition">Nutrition</button></div>'+
@@ -90,11 +100,16 @@ export function trainer({records,work,history,browse}){
    '<section class="feature"><canvas id="demo"></canvas><div><small>'+focus.toUpperCase()+'</small><h2>'+name+'</h2><p>'+equipment+' · '+list.length+' moves</p>'+
    '<div class="ticks">'+list.map(m=>'<i class="'+(finished(m)?'done':'')+'"></i>').join('')+'</div><button id="train" class="primary">'+(next?(list.some(m=>progress(m).reps)?'Continue':'Start workout'):'Repeat workout')+' →</button></div></section>'+
    '<section class="totals">'+[[done.length,'SETS'],[total,'REPS'],[duration,'SET TIME']].map(([v,k])=>'<div><b>'+v+'</b><small>'+k+'</small></div>').join('')+'</section>'+
+   `<section class="insights">
+    <div><small>PLAN · ${percent}%</small><h3>${reps} / ${goal} reps</h3><div class="meter"><i style="width:${percent}%"></i></div></div>
+    <button id="fuel"><small>FOOD LOG ↗</small><h3>${used} kcal</h3>${limit?Math.abs(limit-used)+(used>limit?' over':' left'):'＋ Add food'}</button>
+    <div class="weekly"><small>LAST 7 DAYS · ${week.reduce((s,[,n])=>s+n,0)} REPS</small>
+    <div>${week.map(([label,n])=>`<span>${n}<i style="height:${3+32*n/peak}px"></i>${label}</span>`).join('')}</div></div></section>`+
    '<section class="coachTip"><small>'+ (general(profile)?'GENERAL GUIDANCE':levels[profile.level].toUpperCase())+' · '+session.sets+' × '+session.reps+' REPS</small><p>'+(general(profile)?'General examples only. Review suitability with a qualified professional before training.':'Start with a comfortable range. Take breaks between sets and stop if you feel pain.')+'</p></section>'+
    '<div class="planTitle"><h3>'+(next?'Your plan':'Plan complete ✓')+'</h3><button id="all">All exercises ↗</button></div>'+
    '<section id="queue">'+list.map((m,i)=>'<button class="'+(m===next?'current':'')+'" data-move="'+m.id+'"><i>'+(finished(m)?'✓':'0'+(i+1))+'</i><span>'+m.name+'<p>'+m.group+' · '+m.view+' view · '+progress(m).reps+'/'+progress(m).target+' reps'+'</p></span><b>›</b></button>').join('')+'</section>'+
    '<nav><button id="recent">Set history ↗</button><button id="free">Free training →</button></nav>');
-  $('nutrition').onclick=mealsPage;
+  $('fuel').onclick=$('nutrition').onclick=mealsPage;
   $('edit').onclick=setup;$('train').onclick=()=>open(current);
   $('recent').onclick=history;$('free').onclick=()=>open();
   $('all').onclick=()=>browse(open);

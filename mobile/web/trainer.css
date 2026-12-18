@@ -110,3 +110,30 @@ nav{margin:14px 4px 0}
 .rating{justify-content:center;margin-bottom:18px;color:var(--purple);font-size:13px}
 .rating button{flex:none}
 @media(max-height:740px){.profileFields{gap:9px}.steps,.tabs{margin-top:10px}.recap{padding:5vh 0}}
+
+.insights{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.insights>*,.journal details{background:#1c1c27;border:1px solid #39384b;border-radius:18px;padding:14px;text-align:left;animation:up .55s}
+.insights h3{font-size:18px;margin:7px 0;color:white}
+.insights small,.weekly small{letter-spacing:1px;color:#bcb0f7;font-size:10px}
+#fuel{background:linear-gradient(125deg,#342e50,#211f30);color:var(--lime);font-size:12px}
+.weekly{grid-column:1/-1}
+.weekly>div{display:flex;justify-content:space-between;align-items:end;margin-top:10px}
+.weekly span{text-align:center;font-size:11px;color:#d2cfdf;width:12%}
+.weekly i,.meter i{display:block;background:var(--lime);border-radius:8px;animation:riseBar .75s cubic-bezier(.2,.8,.3,1);transform-origin:bottom}
+.weekly i{margin:5px auto;width:64%;background:#b7a7ff}
+.weekly span:last-child i{background:var(--lime)}
+.meter{background:#444254;border-radius:6px;height:6px;margin:12px 0}
+.meter i{height:100%;transition:width .45s;transform-origin:left;animation-name:fillBar}
+@keyframes riseBar{from{transform:scaleY(0)}}
+@keyframes fillBar{from{transform:scaleX(0)}}
+.journal input,#chatForm input{font:inherit;font-size:16px;color:white;border:1px solid #504962;background:#111119;border-radius:13px;padding:11px;width:100%;min-width:0}
+.journal form,.journal details,#picker,#logged:not(:empty){margin-top:12px}
+#budget,#chatForm{display:flex;gap:8px}
+#budget button,#chatForm button{background:var(--lime);color:#13141b;border-radius:13px;padding:10px 14px}
+#results{max-height:190px;overflow:auto;overscroll-behavior:contain}
+#results button,#logged button{display:block;text-align:left;width:100%;padding:12px 0;border-bottom:1px solid #ffffff20;font-size:13px}
+#logged button,.journal summary,.meal .recordMeal{color:var(--lime)}
+.journal summary{font-size:14px}
+.journal .primary{min-height:46px;margin-top:10px;font-size:15px}
+#portion label{display:flex;align-items:center;gap:12px;margin-top:8px}
+@media(prefers-reduced-motion:reduce){#trainer *{animation:none!important;transition:none!important}}
