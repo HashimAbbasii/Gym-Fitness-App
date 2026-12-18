@@ -81,3 +81,6 @@ body[data-mode=live] #history{display:none}
 #ring{font-variant-numeric:tabular-nums}
 #hero:focus-within .cycle:focus-visible,button:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){#arc{transition:none}}
+/* Keep the Android media placeholder out of the animated preview. */
+body[data-mode="idle"] #hero video,body[data-mode="loading"] #hero video{display:none}
+#hero video::-webkit-media-controls-start-playback-button{display:none!important}
