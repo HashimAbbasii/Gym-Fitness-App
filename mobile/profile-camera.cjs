@@ -1,0 +1,47 @@
+// Run after build.ps1 with playwright-core on NODE_PATH and a curl.y4m camera fixture in the build folder.
+const {chromium}=require('playwright-core');
+const fs=require('fs'),path=require('path');
+const dir=path.resolve(process.argv[2]||'D:/Development/TempoMobile')+path.sep,root=fs.readFileSync(dir+'latest.txt','utf8').trim()+'/assets/';
+(async()=>{
+ const b=await chromium.launch({channel:'msedge',headless:true,args:['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream','--use-file-for-fake-video-capture='+dir+'curl.y4m']});
+ try{
+ const p=await b.newPage({viewport:{width:390,height:844},permissions:['camera']});
+ await p.route('https://tempo.invalid/**',route=>{
+ const name=new URL(route.request().url()).pathname.slice(1);
+ return route.fulfill({path:root+name,contentType:({mjs:'text/javascript',js:'text/javascript',wasm:'application/wasm',task:'application/octet-stream'})[name.split('.').pop()]});
+ });
+ p.on('pageerror',e=>console.log('error',e.message));p.on('console',m=>{if(m.type()==='error')console.log(m.text().slice(0,200))});
+ await p.goto('https://tempo.invalid/index.html');
+
+ p.setDefaultTimeout(4000);
+ const assert=require('node:assert/strict');
+ const shot=async n=>{await p.waitForTimeout(700);await p.screenshot({path:dir+n+'10.png'})};
+
+ await p.evaluate(()=>localStorage.tempoProfile=JSON.stringify({goal:1,kg:72.5}));await p.reload();
+ await p.waitForSelector('#age');assert.equal(await p.inputValue('#kg'),'72.5');
+ await p.fill('#age','27');await p.fill('#cm','176');await p.selectOption('#gender','1');await shot('profile');
+ await p.click('#save');assert.equal(await p.inputValue('#setupForm select[name=goal]'),'1');
+ assert.equal(await p.locator('#goal').count(),1);
+ await p.selectOption('#level','1');await p.selectOption('#gear','1');await shot('training');
+ await p.click('#save');await p.selectOption('#diet','1');await p.selectOption('#formula','2');await p.click('#save');
+ await shot('dashboard');await p.click('#nutrition');await shot('nutrition');
+ assert.equal(await p.locator('.meal').count(),4);const h=p.locator('.meal h3').first(),name=await h.innerText();
+ await p.locator('.swap').first().click();assert.notEqual(await h.innerText(),name);await p.locator('.like').first().click();
+ await p.reload();await p.click('#train');assert.equal(await p.innerText('#goal'),'10');await p.click('#home');
+ await p.click('#edit');await p.fill('#age','17');await p.click('#save');await p.click('#save');await p.click('#save');await p.click('#nutrition');
+ assert.equal(await p.locator('.energy').count(),0);
+ await p.click('#edit');await p.fill('#age','27');await p.click('#save');await p.click('#save');await p.click('#save');
+ await p.click('#all');await p.locator('.exercise').first().click();
+ await p.click('#rear');assert.equal(await p.getAttribute('#rear','aria-pressed'),'true');
+ await p.click('#selfie');await shot('work');
+ const gap=()=>p.evaluate(()=>innerHeight-document.querySelector('#start').getBoundingClientRect().bottom);
+ for(const [width,height] of [[320,640],[360,740],[390,844]]){
+ await p.setViewportSize({width,height});await p.waitForTimeout(160);console.log(width,await gap());assert.ok(await gap()>=32);
+ }
+ await p.click('#start');await p.waitForSelector('body[data-mode=live]',{timeout:20000});
+ await p.waitForTimeout(5500);console.log('live',await gap(),await p.innerText('#count'));await shot('live');
+ await p.click('#start');await shot('recap');await p.waitForSelector('#backHome');
+ await p.click('#backHome');await p.waitForSelector('#train');
+ assert.equal(true,await p.evaluate(()=>document.querySelector('video').srcObject===null));
+ }finally{await b.close()}
+})()

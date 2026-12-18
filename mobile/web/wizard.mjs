@@ -3,7 +3,7 @@ export function wizard(root,logo,saved,done,cancel){
  const draft={formula:0,general:false,...saved};
  let step=0;
  const number=(key,title,unit,min,max,step=1)=>'<label>'+title+'<span class="field"><input id="'+key+'" name="'+key+'" type="number" required inputmode="'+(step===1?'numeric':'decimal')+'" min="'+min+'" max="'+max+'" step="'+step+'">'+unit+'</span></label>';
- const select=(key,title,items)=>'<label>'+title+'<select required id="'+key+'" name="'+key+'"><option value="">Choose…</option>'+items.map((v,i)=>'<option value="'+i+'">'+v+'</option>').join('')+'</select></label>';
+ const select=(key,title,items)=>'<label>'+title+'<select required id="'+(key==='goal'?'profileGoal':key)+'" name="'+key+'"><option value="">Choose…</option>'+items.map((v,i)=>'<option value="'+i+'">'+v+'</option>').join('')+'</select></label>';
  function draw(){
   const pages=[
    ['About you','Start with your current measurements.',number('age','Age','yrs',1,120)+number('cm','Height','cm',50,260,.1)+number('kg','Weight','kg',10,500,.1)+select('gender','Gender',genders)],
@@ -16,7 +16,7 @@ export function wizard(root,logo,saved,done,cancel){
   for(const field of form.querySelectorAll('input,select')){
    if(field.type==='checkbox')field.checked=!!draft.general;
    else if(draft[field.name]!=null)field.value=draft[field.name];
-   field.oninput=field.onchange=()=>{draft[field.id]=field.type==='checkbox'?field.checked:field.value===''?undefined:Number(field.value)};
+   field.oninput=field.onchange=()=>{draft[field.name||field.id]=field.type==='checkbox'?field.checked:field.value===''?undefined:Number(field.value)};
   }
   if(root.querySelector('#cancel'))root.querySelector('#cancel').onclick=cancel;
   if(step)root.querySelector('#previous').onclick=back;
