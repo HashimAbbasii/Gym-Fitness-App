@@ -9,35 +9,35 @@ import java.io.*;
 import java.util.Arrays;
 
 public class MainActivity extends Activity {
-    // Only bundled pages are served by this WebView. Never accept a host or URL from JS.
-    public static final class LocalTrainer {
-        @JavascriptInterface public String reply(String payload) {
-            if(payload==null || payload.length()>16000)return "";
-            java.net.HttpURLConnection c=null;
+    private static native byte[] infer(String file,byte[] prompt);
+    private static final java.util.concurrent.atomic.AtomicBoolean busy=new java.util.concurrent.atomic.AtomicBoolean();
+    private static final long MODEL_SIZE=1117320736L;
+    private final class LocalTrainer {
+        String reply(String prompt) {
+            if(prompt==null||prompt.length()>16000)return "";
             try {
-                c=(java.net.HttpURLConnection)new java.net.URL(
-                    "http://127.0.0.1:18765/v1/chat/completions").openConnection(java.net.Proxy.NO_PROXY);
-                c.setConnectTimeout(2500);
-                c.setReadTimeout(90000);
-                c.setInstanceFollowRedirects(false);
-                c.setDoOutput(true);
-                c.setRequestMethod("POST");
-                c.setRequestProperty("Content-Type","application/json");
-                try(OutputStream out=c.getOutputStream()){out.write(payload.getBytes("UTF-8"));}
-                if(c.getResponseCode()!=200)return "";
-                try(Reader r=new InputStreamReader(c.getInputStream(),"UTF-8")){
-                    StringBuilder b=new StringBuilder();
-                    char[] buf=new char[2048];
-                    int n;
-                    while((n=r.read(buf))!=-1){
-                        b.append(buf,0,n);
-                        if(b.length()>65536)return "";
+                System.loadLibrary("tempo");
+                File dir=getNoBackupFilesDir();
+                File model=new File(dir,"qwen-6a1a2eb6.gguf");
+                if(model.length()!=MODEL_SIZE){
+                    File part=new File(dir,"qwen.tmp");
+                    if(dir.getUsableSpace()+part.length()<MODEL_SIZE+134217728L)
+                        return "Free at least 1.3 GB of phone storage for the offline model and try again.";
+                    java.security.MessageDigest digest=java.security.MessageDigest.getInstance("SHA-256");
+                    try(InputStream in=getAssets().open("tempo.gguf",android.content.res.AssetManager.ACCESS_STREAMING);
+                        FileOutputStream out=new FileOutputStream(part)){
+                        byte[] buf=new byte[262144];
+                        int n;
+                        while((n=in.read(buf))!=-1){out.write(buf,0,n);digest.update(buf,0,n);}
+                        out.getFD().sync();
                     }
-                    return new org.json.JSONObject(b.toString()).getJSONArray("choices")
-                        .getJSONObject(0).getJSONObject("message").getString("content");
+                    String hash=String.format("%064x",new java.math.BigInteger(1,digest.digest()));
+                    if(!hash.equals("6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e")
+                        ||!part.renameTo(model))return "Could not prepare the AI model. Check storage and reinstall the signed APK if needed.";
                 }
-            } catch(Exception ignored){return "";}
-            finally {if(c!=null)c.disconnect();}
+                byte[] result=infer(model.getAbsolutePath(),prompt.getBytes("UTF-8"));
+                return result==null?"":new String(result,"UTF-8");
+            } catch(Exception|LinkageError ignored){return "";}
         }
     }
     private WebView web;
@@ -77,7 +77,7 @@ public class MainActivity extends Activity {
                         name.endsWith(".js")||name.endsWith(".mjs")?"text/javascript":
                         name.endsWith(".css")?"text/css":name.endsWith(".html")?"text/html":
                         name.endsWith(".woff2")?"font/woff2":"application/octet-stream";
-                    if(!name.contains(".."))try{
+                    if(!name.contains("..")&&!name.endsWith(".gguf"))try{
                         return new WebResourceResponse(type,type.startsWith("text/")?"UTF-8":null,getAssets().open(name));
                     }catch(IOException ignored){}
                 }
@@ -102,13 +102,13 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(new Object(){
             final LocalTrainer coach=new LocalTrainer();
             @JavascriptInterface public void ask(int id,String payload){
-                if(!busy.compareAndSet(false,true)){deliver(id,"");return;}
+                if(!busy.compareAndSet(false,true)){deliver(id,"The previous reply is still running. Try again shortly.");return;}
                 new Thread(()->{
                     try {deliver(id,coach.reply(payload));}
                     finally {busy.set(false);}
                 }).start();
             }
-            final java.util.concurrent.atomic.AtomicBoolean busy=new java.util.concurrent.atomic.AtomicBoolean();
+
             private void deliver(int id,String answer){
                 runOnUiThread(()->{
                     if(!isDestroyed())web.evaluateJavascript("window.tempoAnswer?.("+id+","+

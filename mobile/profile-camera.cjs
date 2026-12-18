@@ -15,7 +15,7 @@ const dir=path.resolve(process.argv[2]||'D:/Development/TempoMobile')+path.sep,r
 
  p.setDefaultTimeout(4000);
  const assert=require('node:assert/strict');
- const shot=async n=>{await p.waitForTimeout(700);await p.screenshot({path:dir+n+'11.png'})};
+ const shot=async n=>{await p.waitForTimeout(700);await p.screenshot({path:dir+n+'12.png'})};
 
  await p.evaluate(()=>localStorage.tempoProfile=JSON.stringify({goal:1,kg:72.5}));await p.reload();
  await p.waitForSelector('#age');assert.equal(await p.inputValue('#kg'),'72.5');
@@ -36,23 +36,27 @@ const dir=path.resolve(process.argv[2]||'D:/Development/TempoMobile')+path.sep,r
  await p.locator('.recordMeal').first().click();
  assert.ok(parseInt(await p.innerText('#consumed'))>0);
  await p.click('#askCoach');await p.locator('.prompts button').first().click();
- assert.match(await p.innerText('#thread'),/AI offline/);
- await p.evaluate(()=>window.TempoLocal={ask:(id,msg)=>window.tempoAnswer(id,JSON.parse(msg).messages.at(-1).content)});
+ assert.match(await p.innerText('#thread'),/AI unavailable/);
+ await p.evaluate(()=>window.TempoLocal={ask:(id,msg)=>window.tempoAnswer(id,msg.split('<|im_start|>user\n').at(-1).split('<|im_end|>')[0])});
  await p.fill('#chatForm input','<b>My workout</b>');await p.click('#chatForm button');
  assert.equal(await p.locator('#thread .assistant').last().innerText(),'<b>My workout</b>');
  if(process.env.TEMPO_TEST_LOCAL==='1'){
   await p.click('#clearChat');
   await p.exposeFunction('replyOnPC',async body=>{
-   const response=await fetch('http://127.0.0.1:18765/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json'},body});
-   assert.equal(response.status,200);
-   return (await response.json()).choices[0].message.content;
+   const {spawn}=require('node:child_process');
+   return new Promise((resolve,reject)=>{
+    const child=spawn(path.join(dir,'host/Release/checkcoach.exe'),[path.join(dir,'tempo-qwen.gguf')],{windowsHide:true});
+    let output='';child.stdout.setEncoding('utf8');child.stdout.on('data',s=>output+=s);
+    child.stderr.resume();child.on('error',reject);child.on('exit',code=>code?reject(Error(String(code))):resolve(output));
+    child.stdin.end(body);
+   });
   });
   await p.evaluate(()=>window.TempoLocal={ask:async(id,msg)=>window.tempoAnswer(id,await window.replyOnPC(msg))});
   for(const question of ['What is my next move and how many reps are planned in total for it?', 'Give me one form cue for that exercise.']){
    await p.fill('#chatForm input',question);await p.click('#chatForm button');
    await p.waitForSelector('#chatForm input:enabled',{timeout:98000});
    const result=await p.locator('#thread .assistant').last().innerText();
-   assert.ok(result.length>5&&!result.includes('AI offline'));console.log(result);
+   assert.ok(result.length>5&&!result.includes('AI unavailable'));console.log(result);
   }
   await shot('chat');
  }
