@@ -11,7 +11,34 @@ try{records=JSON.parse(localStorage.tempo||'[]')}catch{}
 for(let i=0;i<6;i++){
  const bar=document.createElement('b');bar.style.animationDelay=-i*.29+'s';$('wave').append(bar)
 }
+let goal=12;
+function target(n){
+ goal=Math.max(1,Math.min(99,n));text('goal',goal);
+ text('repLabel','REPS / '+goal);
+ $('less').disabled=goal===1;$('more').disabled=goal===99;
+}
+$('less').onclick=()=>target(goal-1);
+$('more').onclick=()=>target(goal+1);
+function cycle(delta){
+ if(mode==='idle')pick(moves[(moves.indexOf(move)+delta+moves.length)%moves.length]);
+}
+$('prev').onclick=()=>cycle(-1);
+$('next').onclick=()=>cycle(1);
+let swipe;
+$('hero').addEventListener('touchstart',e=>{swipe=e.touches[0]},{passive:true});
+$('hero').addEventListener('touchend',e=>{
+ const end=e.changedTouches[0];
+ if(swipe&&Math.abs(end.clientX-swipe.clientX)>Math.max(55,2*Math.abs(end.clientY-swipe.clientY)))
+  cycle(end.clientX<swipe.clientX?1:-1);
+ swipe=null;
+});
 function pick(m){
+ if(mode==='idle'&&!reduced){
+  for(const el of [canvas,$('headingMove')])el.animate([{opacity:.3,transform:'translateX(15px)'},{opacity:1,transform:'none'}],{duration:320,easing:'ease-out'});
+ }
+ text('dots',String(moves.indexOf(m)+1).padStart(2,'0')+' / '+moves.length);
+ try{localStorage.tempoMove=m.id}catch{}
+ if(m!==move||!$('title').textContent){try{target(Number(localStorage.getItem('target-'+m.id))||12)}catch{target(12)}}
  move=m;text('title',m.name);text('group',m.group.toUpperCase()+'  /  '+m.view.toUpperCase()+' VIEW'+(m.beta?'  ·  BETA':''));
  text('hint',m.cue);text('joint',({13:'ELBOW',11:'SHOULDER',23:'HIP',25:'KNEE'})[m.ids[1]]);
  text('message','Position your phone for a '+m.view.toLowerCase()+' view');
@@ -35,11 +62,16 @@ $('library').onclick=$('choose').onclick=()=>{
 $('history').onclick=()=>{
  sheet('Recent sets');
  if(!records.length)item('No completed sets yet','');
- for(const r of records)item(r.name+' · '+r.count+' reps',r.time+' · '+r.date);
+ for(const r of records)item(r.name+' · '+r.count+(r.goal?'/'+r.goal:'')+' reps',r.time+' · '+r.date);
  if(records.length)item('Clear local history','Delete',()=>{if(confirm('Delete saved sets?')){records=[];localStorage.removeItem('tempo');dialog.close()}})
 };
 function state(next){
- mode=next;
+ mode=next;document.body.dataset.mode=next;
+ if(next==='loading'){
+  document.documentElement.style.setProperty('--progress','0%');
+  try{localStorage.setItem('target-'+move.id,goal)}catch{}
+ }
+ if(next!=='ready')text('timer','');
  for(const id of ['choose','history','library','flip'])$(id).disabled=next!=='idle';
  $('start').classList.toggle('stop',next==='live');
  text('start',({idle:'Start camera  →',live:'Finish set  ■',loading:'Cancel',ready:'Cancel'})[next]);
@@ -49,7 +81,7 @@ function stop(save=false){
  epoch++;video.srcObject?.getTracks().forEach(track=>track.stop());video.srcObject=null;
  stream=null;
  if(save&&mode==='live'){
-  const r={name:move.name,count:tracker.events.length,time:$('time').textContent,date:new Date().toLocaleDateString()};
+  const r={goal,name:move.name,count:tracker.events.length,time:$('time').textContent,date:new Date().toLocaleDateString()};
   records.unshift(r);records.length=Math.min(records.length,30);
   try{localStorage.tempo=JSON.stringify(records)}catch{}
   text('message','Set complete · '+r.count+' reps in '+r.time)
@@ -59,7 +91,7 @@ function stop(save=false){
 window.releaseCamera=()=>{if(mode!=='idle')stop()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)window.releaseCamera()});
 window.onpagehide=window.releaseCamera;
-$('flip').onclick=()=>{front=!front;text('message',(front?'Front':'Rear')+' camera selected')};
+$('flip').onclick=()=>{front=!front;text('lens',front?'Front':'Rear');text('message',(front?'Front':'Rear')+' camera selected')};
 async function model(){
  const {FilesetResolver,PoseLandmarker}=await import('./vision_bundle.mjs');
  const wasm=await FilesetResolver.forVisionTasks(new URL('./wasm',location.href).href);
@@ -78,7 +110,7 @@ async function start(){
   stream=camera;const track=camera.getVideoTracks()[0];
   track.onended=()=>{if(id===epoch)stop()};
   const actual=track.getSettings().facingMode;
-  if(actual)front=actual==='user';
+  if(actual)front=actual==='user';text('lens',front?'Front':'Rear');
   video.classList.toggle('mirror',front);video.srcObject=stream;await video.play();
   if(id!==epoch)return;
   origin=performance.now()+3000;tracker=new SetTracker(move);subject=new Subject();lastVideo=-1;state('ready')
@@ -90,9 +122,12 @@ async function start(){
 }
 $('start').onclick=()=>mode==='idle'?start():stop(mode==='live');
 function hit(){
+ const reps=tracker.events.length;
+ document.documentElement.style.setProperty('--progress',Math.min(100,reps/goal*100)+'%');
+ if(!reduced)$('count').animate([{transform:'scale(1.3)'},{transform:'scale(1)'}],280);
  text('count',String(tracker.events.length).padStart(2,'0'));
  if(reduced)return;
- const b=$('burst');text('burst','+1 REP');
+ const b=$('burst');text('burst',reps===goal?'TARGET HIT':'+1 REP');
  b.animate([{opacity:0,transform:'translateY(30px) scale(.5)'},{opacity:1,offset:.2},{opacity:1,offset:.65},{opacity:0,transform:'translateY(-44px) scale(1.2)'}],{duration:950,fill:'forwards'});
  $('count').animate([{transform:'scale(1.65)'},{transform:'scale(1)'}],{duration:440});
  $('hero').animate([{boxShadow:'inset 0 0 42px #ceff5470'},{boxShadow:'none'}],{duration:600})
@@ -103,7 +138,13 @@ function draw(t){
  lastDraw=t;
  if(mode==='idle'||mode==='loading'){preview(canvas,reduced?1:t/1000,move.id);return}
  if(mode==='ready'){
-  if(t<origin){text('message','Starting in '+Math.ceil((origin-t)/1000)+' · '+move.view+' view');stageClear();return}
+  if(t<origin){
+   const tick=String(Math.ceil((origin-t)/1000));
+   if($('timer').textContent!==tick){
+    text('timer',tick);
+    if(!reduced)$('timer').animate([{transform:'scale(1.4)',opacity:0},{transform:'scale(1)',opacity:1}],280);
+   }
+   text('message','Starting in '+Math.ceil((origin-t)/1000)+' · '+move.view+' view');stageClear();return}
   state('live')
  }
  const seconds=Math.floor((t-origin)/1000);
@@ -127,6 +168,7 @@ function draw(t){
  }catch(e){stop();text('message','Tracking interrupted. Restart camera.');console.error(e)}
 }
 function stageClear(){canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height)}
+try{move=moves.find(m=>m.id===localStorage.tempoMove)||move}catch{}
 pick(move);requestAnimationFrame(draw);
 
 // Invert the same contain transform used by the skeleton overlay.

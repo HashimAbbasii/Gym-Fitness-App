@@ -1,12 +1,17 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Tempo · Live</title><link rel="stylesheet" href="app.css"></head><body>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Tempo · Live</title><link rel="stylesheet" href="app.css"></head><body data-mode="idle">
 <main>
-<header><strong><svg viewBox="0 0 48 32" width="35"><path fill="#ceff54" d="M0 27 14 4h9L9 27zm14 0L28 4h9L23 27zm14 0 11-18 5 8-6 10z"/></svg>TEMPO</strong><button id="history">History ↗</button></header>
+<header><strong><svg viewBox="0 0 48 32" width="35"><path fill="#ceff54" d="M0 27 14 4h9L9 27zm14 0L28 4h9L23 27zm14 0 11-18 5 8-6 10z"/></svg>TEMPO</strong><button id="history"><svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l4 2"/></svg>History</button></header>
+<section id="headingMove"><small id="group"></small><button id="choose"><span id="title"></span><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button></section>
 <section id="hero"><video autoplay muted playsinline></video><canvas></canvas>
-<div class="bar"><small id="status">● &nbsp; PREVIEW</small><button id="flip" aria-label="Switch camera">⟳</button></div>
-<div id="burst"></div><div id="panel"><small id="group"></small><button id="choose"><span id="title"></span> <span class="arrow">⌄</span></button><p id="hint"></p></div></section>
-<div id="stats"><div><small>REPS</small><b id="count">00</b></div><div><small id="joint">ELBOW</small><b id="angle">—</b></div><div><small>SET TIME</small><b id="time">00:00</b></div></div>
+<div class="bar"><small id="status">● PREVIEW</small><button id="flip" aria-label="Switch camera"><svg viewBox="0 0 24 24"><path d="M4 11a8 8 0 0 1 14-4l2 3m0-6v6h-6m6 3a8 8 0 0 1-14 4l-2-3m0 6v-6h6"/></svg><span id="lens">Front</span></button></div>
+<button class="cycle" id="prev" aria-label="Previous exercise">‹</button><button class="cycle" id="next" aria-label="Next exercise">›</button>
+<div id="burst"></div><div id="timer"></div>
+<div id="panel"><p id="hint"></p><div id="dots"></div></div>
+</section>
+<section id="setup"><div><small>REP TARGET</small><div id="goalLine"><b id="goal">12</b> reps</div></div><button id="less" aria-label="Decrease target">−</button><button id="more" aria-label="Increase target">+</button></section>
+<div id="stats"><div id="repBox"><small id="repLabel">REPS</small><b id="count">00</b></div><div><small id="joint">ELBOW</small><b id="angle">—</b></div><div><small>SET TIME</small><b id="time">00:00</b></div></div>
 <div id="feedback"><div id="wave"></div><div><small>AI COACH</small><p id="message">Position your phone for a side view</p></div></div>
-<footer><button id="library" aria-label="Exercise library"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="8" height="8" rx="2"/><rect x="14" y="2" width="8" height="8" rx="2"/><rect x="2" y="14" width="8" height="8" rx="2"/><rect x="14" y="14" width="8" height="8" rx="2"/></svg></button><button id="start">Start camera &nbsp; →</button></footer>
+<footer><button id="library" aria-label="Exercise library"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="8" height="8" rx="2"/><rect x="14" y="2" width="8" height="8" rx="2"/><rect x="2" y="14" width="8" height="8" rx="2"/><rect x="14" y="14" width="8" height="8" rx="2"/></svg></button><button id="start">Start camera →</button></footer>
 </main>
 <dialog><header><h2 id="heading"></h2><button id="close">✕</button></header><div id="list"></div></dialog>
 <script type="module" src="app.mjs"></script></body></html>

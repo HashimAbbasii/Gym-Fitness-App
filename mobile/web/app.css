@@ -14,3 +14,49 @@ dialog header{height:64px;background:#181920;position:sticky;top:0;z-index:3}
 .exercise.selected canvas{outline:1px solid var(--lime)}.exercise>small{color:#b8b6bf;white-space:nowrap;font-size:10px}
 #title{font-size:clamp(24px,8vw,39px)}
 @media(orientation:landscape) and (max-height:600px){.filters,dialog header{position:static}}
+
+/* Training stage */
+body{background:radial-gradient(ellipse at top right,#201c32 0,transparent 40%),#0c0d11}
+main{gap:14px;padding:16px 18px 22px}
+button svg:not(#library svg){width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#history,#flip{display:flex;align-items:center;gap:7px;padding:10px 13px;border-radius:30px;background:#ffffff09;border:1px solid #ffffff17}
+#headingMove{padding:4px 2px 0}
+#group{letter-spacing:2px}
+#choose{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 0}
+#title{font:clamp(38px,12vw,62px)/1 Sport;letter-spacing:-.6px}
+#choose svg{flex:none;width:32px!important;height:32px!important;color:var(--lime)}
+#hero{background:radial-gradient(ellipse at 50% 42%,#524974,#322d4d 42%,#1c1a2a 73%);border:1px solid #49425d;min-height:310px}
+#hero:before{content:'';position:absolute;inset:0;z-index:-2;pointer-events:none;background-image:radial-gradient(#e2dcff27 .8px,transparent 1px);background-size:16px 16px;mask-image:linear-gradient(#000,transparent 68%)}
+#hero:after{background:linear-gradient(transparent 74%,#0e0d19ed)}
+#flip{font-size:12px;width:auto;height:37px;background:#15141dc4}
+.bar{padding:14px}
+#status{background:#16141dbf;font-size:10px}
+.cycle{position:absolute;top:44%;width:42px;height:46px;border-radius:16px;background:#17162288;border:1px solid #ffffff24;font:30px/1 DM}
+#prev{left:12px}#next{right:12px}
+#panel{display:flex;gap:10px;align-items:center;justify-content:space-between;bottom:16px;left:16px;right:16px}
+#hint{font-size:12px;color:#eeeefa}
+#dots{white-space:nowrap;color:#c9baff;font-size:11px;font-weight:bold;font-variant-numeric:tabular-nums;letter-spacing:1px}
+#setup{display:flex;align-items:center;gap:10px;border:1px solid #33303e;border-radius:22px;padding:13px 16px;background:#1b1a23;animation:up .4s backwards}
+#setup>div{flex:1}#goalLine{color:#ccc8d8;font-size:14px}
+#goal{font:38px/1 Sport;color:var(--lime);vertical-align:middle;margin-right:3px}
+#setup button{width:48px;height:48px;border-radius:16px;font:26px DM;background:#2d2b39}
+#more{color:var(--lime)}
+#timer{position:absolute;inset:0;display:grid;place-items:center;color:var(--lime);font:118px Sport;pointer-events:none;text-shadow:0 4px 36px #000}
+#timer:not(:empty){background:#09081375}
+[data-mode=idle] #stats,body:not([data-mode=idle]) :is(#setup,.cycle,#panel,#flip){display:none}
+body:not([data-mode=idle]) #hero:before,body:not([data-mode=idle]) #choose svg{display:none}
+body:not([data-mode=idle]) #choose{opacity:1}
+body:not([data-mode=idle]) #title{font-size:32px}
+#stats{position:relative;overflow:hidden}
+#stats:after{content:'';position:absolute;bottom:0;left:0;height:4px;width:var(--progress,0%);background:var(--lime);transition:width .4s ease}
+#feedback{padding:13px 16px;background:linear-gradient(115deg,#282236,#191923);border:1px solid #3a3348}
+#start{position:relative;overflow:hidden}
+#start:not(.stop):after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 38%,#ffffff63,transparent 62%);animation:shine 5s infinite;pointer-events:none}
+@keyframes shine{0%,65%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+dialog{margin:auto auto 0;width:min(100%,610px);border-radius:30px 30px 0 0;background:#171620}
+dialog header,.filters{background:#171620}
+dialog::backdrop{backdrop-filter:blur(6px)}
+.exercise{animation:up .25s backwards}
+@media(max-height:760px){main{gap:8px;padding:8px 12px 12px}#title{font-size:34px}#setup{padding:8px 13px}#feedback{padding:9px 12px}#hero{min-height:270px}}
+@media(orientation:landscape) and (max-height:600px){main{grid-template-rows:auto auto auto auto auto}#hero{grid-row:1/6}#title{font-size:28px}#setup{padding:6px 12px}}
+@media(prefers-reduced-motion:reduce){*,*:after{animation:none!important;transition:none!important}}
