@@ -10,6 +10,8 @@ for(const m of moves){
  assert.equal(run([a,a,b,b,b,b,a,a,a,a]),1,m.id);
  assert.equal(run([a,a,b,b,b,null,null,null,null,null,a,a,a]),0);
  assert.equal(run([b,b,a,a]),0);
+ assert.equal(run([b,b,a,a,a,a,b,b,b,b]),1,m.id);
+ assert.equal(run([b,b,a,a,a,null,null,null,null,null,b,b,b]),0);
  assert.equal(readPose([],m,640,480,null),undefined);
 }
 console.log(moves.length,'presets passed full cycle, tracking loss, partial start and missing pose checks')

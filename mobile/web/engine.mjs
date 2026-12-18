@@ -43,7 +43,7 @@ export function readPose(points,move,w,h,locked){
 
 export class SetTracker{
  constructor(move){this.move=move;this.events=[];this.reset()}
- reset(){this.torso=null;this.estimate=false;this.phase='ready';this.side=null;this.last=-1000;this.value=null;this.started=null}
+ reset(){this.reverse=null;this.torso=null;this.estimate=false;this.phase='ready';this.side=null;this.last=-1000;this.value=null;this.started=null}
  step(t,p){
   if(t-this.last>450)this.reset();
   if(!p||this.side!=null&&p.side!==this.side)return false;
@@ -61,6 +61,9 @@ export class SetTracker{
    this.estimate=true;
    progress=(.89-p.ratio/this.torso)/.29;
   }
+  // Anchor each uninterrupted set to its first observed endpoint.
+  if(this.reverse===null && (progress<=0||progress>=1))this.reverse=progress>=1;
+  if(this.reverse)progress=1-progress;
   if(progress<=0){
    const hit=this.phase==='active'&&t-this.turn>=140&&t-this.started>=350;
    if(hit)this.events.push(t);
