@@ -1,11 +1,13 @@
 import fs from 'node:fs';
 
 import * as current from './v05/engine.mjs';
+import * as live from '../web/engine.mjs';
 import * as v03 from './v03/engine.mjs';
 import * as v04 from './v04/engine.mjs';
-const next=process.argv.includes('--v05');
-const original=next?v04:v03;
-const candidate=next?current:v04;
+const check=process.argv.includes('--check');
+const next=check||process.argv.includes('--v05');
+const original=check?current:next?v04:v03;
+const candidate=check?live:next?current:v04;
 const root='D:/AI_Datasets/Beta52/';
 const read=f=>JSON.parse(fs.readFileSync(f,'utf8'));
 const labels=read(new URL('./counts.json',import.meta.url));
@@ -49,11 +51,11 @@ for(const sex of ['male','female','wger','sl']){
  const set=rows.filter(r=>r.key.endsWith('_'+sex)&&r.label!==null);
  console.log(sex,set.length,...['before','after'].map(which=>[set.filter(r=>r[which].count===r.label).length,set.reduce((n,r)=>n+Math.abs(r[which].count-r.label),0)]));
 }
-if(!process.argv.includes('--dev'))fs.writeFileSync(root+(next?'comparison05.json':'comparison04.json'),JSON.stringify(rows,null,2));
+if(!check&&!process.argv.includes('--dev'))fs.writeFileSync(root+(next?'comparison05.json':'comparison04.json'),JSON.stringify(rows,null,2));
 
 for(const r of rows)if(r.label!=null&&(r.label!==r.after.count||r.before.count!==r.after.count))
  console.log(r.key,r.label,r.before.count,'->',r.after.count,r.after.coverage,r.after.range.join('-'));
-if(!process.argv.includes('--dev')){
+if(!check&&!process.argv.includes('--dev')){
  const scored=rows.filter(r=>r.label!=null);
  const report=['# Android rep replay '+(next?'0.5':'0.4'),'',
  'Counts are visually annotated tuning results. They measure whole-clip rep totals only. These clips were used to adjust the counter. Fresh phone footage is needed to estimate generalization.','',
