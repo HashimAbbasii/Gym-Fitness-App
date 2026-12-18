@@ -46,3 +46,17 @@ for(const [id,kind] of [['bench','WRIST'],['hamstring','HEEL'],['goblet','HIP']]
  assert.equal(estimates([-.2,-.2,1.4,1.4,null,null,null,null,null,-.4,-.4]),0);
 }
 console.log('Cropped knee and estimated travel checks passed');
+import {Subject} from './web/subject.mjs';
+function person(x,size){
+ const pts=[];
+ for(const i of [11,12,23,24])pts[i]={x:x+(i%2?1:-1)*size/2,y:i<20?.35:.35+size,visibility:1};
+ return pts;
+}
+const main=person(.48,.25),passer=person(.82,.12),lock=new Subject();
+assert.equal(lock.select(0,[passer,main],640,480),main);
+assert.equal(lock.select(100,[main,passer],640,480),main);
+assert.equal(lock.select(200,[passer],640,480),undefined);
+assert.equal(lock.select(300,[],640,480),undefined);
+assert.equal(lock.select(400,[passer,main],640,480),main);
+assert.equal(lock.select(1800,[passer],640,480),passer);
+console.log('Subject selection, ordering, interruption and reacquisition passed');

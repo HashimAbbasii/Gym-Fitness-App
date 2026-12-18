@@ -1,3 +1,5 @@
+import {Subject} from './subject.mjs';
+let subject;
 import {library} from './picker.mjs';
 import {moves,readPose,SetTracker} from './engine.mjs';
 import {preview,overlay} from './art.mjs';
@@ -61,7 +63,7 @@ $('flip').onclick=()=>{front=!front;text('message',(front?'Front':'Rear')+' came
 async function model(){
  const {FilesetResolver,PoseLandmarker}=await import('./vision_bundle.mjs');
  const wasm=await FilesetResolver.forVisionTasks(new URL('./wasm',location.href).href);
- return PoseLandmarker.createFromOptions(wasm,{baseOptions:{modelAssetPath:new URL('./pose.task',location.href).href},runningMode:'VIDEO',numPoses:1})
+ return PoseLandmarker.createFromOptions(wasm,{baseOptions:{modelAssetPath:new URL('./pose.task',location.href).href},runningMode:'VIDEO',numPoses:2})
 }
 let loading;
 async function start(){
@@ -79,7 +81,7 @@ async function start(){
   if(actual)front=actual==='user';
   video.classList.toggle('mirror',front);video.srcObject=stream;await video.play();
   if(id!==epoch)return;
-  origin=performance.now()+3000;tracker=new SetTracker(move);lastVideo=-1;state('ready')
+  origin=performance.now()+3000;tracker=new SetTracker(move);subject=new Subject();lastVideo=-1;state('ready')
  }catch(e){
   if(id!==epoch)return;
   stop();text('message',e.name==='NotAllowedError'?'Allow camera in Android settings, then retry.':e.name==='NotFoundError'?'No camera found. Try the other lens.':e.message);
@@ -110,7 +112,7 @@ function draw(t){
  lastVideo=video.currentTime;
  try{
   lastTick=Math.max(lastTick+1,Math.floor(t));
-  const pts=detector.detectForVideo(video,lastTick).landmarks[0];
+  const pts=subject.select(t,detector.detectForVideo(video,lastTick).landmarks,video.videoWidth,video.videoHeight);
   const p=readPose(pts,move,video.videoWidth,video.videoHeight,tracker.side);
   if(tracker.step(t,p))hit();
   overlay(canvas,video,pts,p?move.ids[1]+p.side:null,front,t/1000);
