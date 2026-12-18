@@ -9,6 +9,22 @@ export function payload(context,messages){
  const turns=[{role:'system',content:'You are Tempo, a concise fitness coach. Reply in simple English or Roman Urdu matching the user. Use only these facts for their plan and numbers. Do not invent goals, change calorie targets, prescribe diets or diagnose. Refer health concerns to a qualified professional. Give one practical next step. Stay on fitness and food. Keep under 75 words. '+context},...messages.slice(-5)];
  return turns.map(({role,content})=>'<|im_start|>'+role+'\n'+content.replaceAll('<|','‹|')+'<|im_end|>\n').join('')+'<|im_start|>assistant\n';
 }
+export function dailyQuestion(text){
+ const q=text.toLowerCase().replace(/[^a-z0-9\u0080-\uffff]+/g,' ').trim();
+ if(/^(what s next|what should i do today|today s workout|what is my workout today|what exercise should i do next)$/.test(q))return 'en';
+ if(/^(?:(?:a+j|mujh?e|mujhay|mujhy|mein|main|gym|me|mai|ka|ki|mera|meri|workout|exercise|plan|next|agli|konsi|kon si|kia|kya|karna|krna|karun|karon|kru|karu|lagao|lagau|hai|ha|hain|ch[a-z]+|batao|btao)(?: |$))+$/.test(q)
+ && /\b(a+j|workout|exercise|gym|agli|next)\b/.test(q)
+ && /\b(kia|kya|konsi|kon si|plan|exercise|workout)\b/.test(q))return 'ur';
+ return '';
+}
+export function dailyReply({list,next,progress,perSet},lang){
+ const ur=lang==='ur';
+ if(!next)return ur?'Aaj ka workout complete ho gaya hai.':'Today’s workout is complete.';
+ const remaining=m=>Math.max(0,progress(m).target-progress(m).reps);
+ const n=Math.min(perSet,remaining(next));
+ const first=ur?'Aaj '+next.name+' se shuru karein. Agle set mein '+n+' reps.':'Next up · '+next.name+' · '+n+' reps this set.';
+ return first+'\n\n'+(ur?'Aaj ke baqi reps':'Remaining today')+'\n'+list.filter(remaining).map(m=>'• '+m.name+' · '+remaining(m)).join('\n');
+}
 export function chat(root,p,plan,day){
  const {list,next,progress}=plan;
  const workout=list.map(m=>m.name+' '+progress(m).reps+'/'+progress(m).target+' reps').join(', ')+'. Next: '+(next?.name||'complete');
@@ -39,6 +55,12 @@ export function chat(root,p,plan,day){
    bubble('assistant','Saved food log\n'+energy);form.scrollIntoView({block:'nearest'});return;
   }
   const user={role:'user',content:text};
+  const lang=dailyQuestion(text);
+  if(lang){
+   const content=dailyReply(plan,lang);
+   bubble('assistant',content);history.push(user,{role:'assistant',content});history.splice(0,Math.max(0,history.length-12));
+   form.scrollIntoView({block:'nearest'});return;
+  }
   const id=++serial,b=bubble('assistant pending','Thinking on your phone…');
   const controls=[...prompts,...form.elements];controls.forEach(x=>x.disabled=true);
   form.scrollIntoView({block:'nearest'});
@@ -46,6 +68,7 @@ export function chat(root,p,plan,day){
   window.tempoAnswer=(n,answer)=>{
    if(n!==id||!b.isConnected||!b.classList.contains('pending'))return;
    clearTimeout(timer);b.classList.remove('pending');controls.forEach(x=>x.disabled=false);
+   if(/^\s*(please )?try again[.! ]*$/i.test(answer||''))answer='';
    if(answer?.trim()){
     b.textContent=safeAnswer(answer,energy);
     form.scrollIntoView({block:'nearest'});

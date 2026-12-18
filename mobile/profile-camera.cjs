@@ -15,7 +15,7 @@ const dir=path.resolve(process.argv[2]||'D:/Development/TempoMobile')+path.sep,r
 
  p.setDefaultTimeout(4000);
  const assert=require('node:assert/strict');
- const shot=async n=>{await p.waitForTimeout(700);await p.screenshot({path:dir+n+'12.png'})};
+ const shot=async n=>{await p.waitForTimeout(700);await p.screenshot({path:dir+n+'13.png'})};
 
  await p.evaluate(()=>localStorage.tempoProfile=JSON.stringify({goal:1,kg:72.5}));await p.reload();
  await p.waitForSelector('#age');assert.equal(await p.inputValue('#kg'),'72.5');
@@ -42,6 +42,11 @@ const dir=path.resolve(process.argv[2]||'D:/Development/TempoMobile')+path.sep,r
  await p.locator('#pantry summary').last().click();await p.locator('#pantry summary').first().click();
  await p.locator('#pantry').scrollIntoViewIfNeeded();await shot('pantry');
  await p.click('#askCoach');await p.locator('.prompts button').first().click();
+ assert.match(await p.locator('#thread .assistant').last().innerText(),/10 reps this set/);
+ await p.fill('#chatForm input','AJ MUJHE KIA KARNA CHEAYEAH');await p.click('#chatForm button');
+ assert.match(await p.locator('#thread .assistant').last().innerText(),/Agle set mein 10 reps/);
+ await shot('roman');
+ await p.fill('#chatForm input','Tell me about form');await p.click('#chatForm button');
  assert.match(await p.innerText('#thread'),/AI unavailable/);
  await p.locator('.prompts button').nth(1).click();
  assert.match(await p.locator('#thread .assistant').last().innerText(),/Saved food log.*2200 kcal/s);

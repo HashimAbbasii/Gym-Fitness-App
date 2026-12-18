@@ -78,7 +78,7 @@ export function trainer({records,work,history,browse}){
    return {reps:sets.reduce((n,r)=>n+r.count,0),target:session.sets*session.reps};
   };
   const finished=m=>progress(m).reps>=progress(m).target;
-  return {done,list,finished,progress,next:list.find(m=>!finished(m))};
+  return {done,list,finished,progress,perSet:session.reps,next:list.find(m=>!finished(m))};
  }
  function open(m){
   const {list,progress}=plan();
