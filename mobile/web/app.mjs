@@ -113,6 +113,7 @@ function draw(t){
  try{
   lastTick=Math.max(lastTick+1,Math.floor(t));
   const pts=subject.select(t,detector.detectForVideo(video,lastTick).landmarks,video.videoWidth,video.videoHeight);
+  if(subject.changed)tracker.reset();
   const p=readPose(pts,move,video.videoWidth,video.videoHeight,tracker.side);
   if(tracker.step(t,p))hit();
   overlay(canvas,video,pts,p?move.ids[1]+p.side:null,front,t/1000);

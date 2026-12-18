@@ -15,15 +15,15 @@ const E=['E',145,72],P=['E',100,150],K=['K',150,112],S=['S',25,72],H=['H',155,11
 const arms=(...args)=>add('Arms',...args);
 arms('seatcurl','Seated curl',E,'seat',k=>({u:4,f:12+122*k}),'db');
 arms('inclinecurl','Incline curl',E,'incline',k=>({u:-6,f:5+125*k}),'db');
-arms('preacher','Preacher curl',E,'seat',k=>({tilt:14,u:40,f:50+112*k}),'db');
-arms('barcurl','Barbell curl',E,'stand',k=>({u:9*k,f:10+123*k,fw:-7}),'bar');
+arms('preacher','Preacher curl',['E',134,98],'seat',k=>({tilt:14,u:40,f:50+112*k}),'db');
+arms('barcurl','Barbell curl',['E',132,90],'stand',k=>({u:9*k,f:10+123*k,fw:-7}),'bar');
 arms('kickback','Triceps kickback',['E',140,160],'hinge',k=>({u:-72,f:23-93*k}),'db');
-arms('skull','Lying triceps extension',P,'back',k=>({u:182,f:269-87*k}),'db');
+arms('skull','Lying triceps extension',['E',105,135],'back',k=>({u:182,f:269-87*k}),'db');
 arms('pushdown','Cable pushdown',['E',110,145],'stand',k=>({tilt:9,u:-5,f:100-99*k}),'high');
 arms('seat_tri','Seated overhead extension',P,'seat',k=>({u:183,f:284-101*k}),'db');
 
 const shoulders=(...args)=>add('Shoulders',...args);
-shoulders('seat_press','Seated shoulder press',['E',98,128],'seat',k=>({u:0,uw:83+91*k,f:180}),'db','Front');
+shoulders('seat_press','Seated shoulder press',['E',100,120],'seat',k=>({u:0,uw:83+91*k,f:180}),'db','Front');
 shoulders('seat_raise','Seated lateral raise',['S',36,75],'seat',k=>({uw:8+80*k,fw:7+72*k}),'db','Front');
 shoulders('scaption','Dumbbell Y raise',['S',30,110],'stand',k=>({uw:10+126*k,fw:10+126*k}),'db','Front');
 shoulders('bar_front','Barbell front raise',S,'stand',k=>({u:8+80*k,f:17+80*k,fw:-12}),'bar');
