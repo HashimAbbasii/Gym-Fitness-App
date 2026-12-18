@@ -19,11 +19,11 @@ arms('preacher','Preacher curl',E,'seat',k=>({tilt:14,u:40,f:50+112*k}),'db');
 arms('barcurl','Barbell curl',E,'stand',k=>({u:9*k,f:10+123*k,fw:-7}),'bar');
 arms('kickback','Triceps kickback',['E',115,150],'hinge',k=>({u:-72,f:23-93*k}),'db');
 arms('skull','Lying triceps extension',P,'back',k=>({u:182,f:269-87*k}),'db');
-arms('pushdown','Cable pushdown',P,'stand',k=>({tilt:9,u:-5,f:100-99*k}),'high');
+arms('pushdown','Cable pushdown',['E',110,145],'stand',k=>({tilt:9,u:-5,f:100-99*k}),'high');
 arms('seat_tri','Seated overhead extension',P,'seat',k=>({u:183,f:284-101*k}),'db');
 
 const shoulders=(...args)=>add('Shoulders',...args);
-shoulders('seat_press','Seated shoulder press',['E',102,134],'seat',k=>({u:0,uw:83+91*k,f:180}),'db','Front');
+shoulders('seat_press','Seated shoulder press',['E',98,128],'seat',k=>({u:0,uw:83+91*k,f:180}),'db','Front');
 shoulders('seat_raise','Seated lateral raise',['S',36,75],'seat',k=>({uw:8+80*k,fw:7+72*k}),'db','Front');
 shoulders('scaption','Dumbbell Y raise',['S',30,110],'stand',k=>({uw:10+126*k,fw:10+126*k}),'db','Front');
 shoulders('bar_front','Barbell front raise',S,'stand',k=>({u:8+80*k,f:17+80*k,fw:-12}),'bar');
@@ -31,10 +31,10 @@ shoulders('upright','Upright row',['E',145,87],'stand',k=>({uw:8+81*k,fw:-12-130
 shoulders('jack','Jumping jack',['S',36,112],'stand',k=>({y:14-8*k,uw:9+153*k,fw:5+150*k,qw:5+18*k,sw:4+16*k}),'none','Front');
 
 const back=(...args)=>add('Back',...args);
-back('db_row','Bent-over row',['E',142,97],'hinge',k=>({u:4-100*k,f:8+22*k}),'db');
+back('db_row','Bent-over row',['E',150,125],'hinge',k=>({u:4-100*k,f:8+22*k}),'db');
 back('bar_row','Barbell row',['E',142,108],'hinge',k=>({tilt:48,u:3-93*k,f:8+25*k,fw:-10}),'bar');
-back('cable_row','Seated cable row',['E',132,85],'longseat',k=>({u:82-123*k,f:90-6*k}),'low');
-back('pulldown','Lat pulldown',['E',145,105],'seat',k=>({uw:161-137*k,fw:180+10*k}),'high','Front');
+back('cable_row','Seated cable row',['E',145,120],'longseat',k=>({u:82-123*k,f:90-6*k}),'low');
+back('pulldown','Lat pulldown',['E',138,105],'seat',k=>({uw:161-137*k,fw:180+10*k}),'high','Front');
 back('straight_pull','Straight-arm pulldown',['S',118,38],'stand',k=>({tilt:14,u:135-126*k,f:144-126*k}),'high');
 back('pullover','Dumbbell pullover',['S',110,151],'back',k=>({u:180+77*k,f:195+77*k}),'db');
 back('goodmorning','Good morning',H,'stand',k=>({tilt:67*k,z:-23*k,q:4+12*k,s:-4-7*k,u:-15-67*k,f:140-67*k}));
