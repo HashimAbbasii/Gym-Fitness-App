@@ -181,3 +181,5 @@ nav{margin:14px 4px 0}
 #poseMode,#framing{position:absolute;left:50%;transform:translateX(-50%);border:1px solid #ffffff38;border-radius:15px;background:#13131def;font-size:13px;padding:10px 14px;text-align:center}
 #poseMode{bottom:59px;color:var(--lime);white-space:nowrap}
 #framing{bottom:14px;width:90%;color:#ffe398;pointer-events:none}
+
+#status.warning{color:#ffe398}

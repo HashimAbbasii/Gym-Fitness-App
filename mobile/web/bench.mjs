@@ -14,14 +14,14 @@ export function arm(points,side,w,h){
 class Cycle{
  step(t,p){
   if(!p)return;
-  if(this.last==null||t-this.last>850){
+  if(this.last==null||t-this.last>900){
    this.top=p.value;this.low=null;this.n=0;this.smooth=p.value;this.peak=t;this.last=t;
   }
-  const v=this.smooth+=(p.value-this.smooth)*(1-Math.exp(-(t-this.last||0)/60));
+  const v=this.smooth+=(p.value-this.smooth)*(1-Math.exp(-(t-this.last)/60));
   this.last=t;
   if(this.low==null){
    if(v>=this.top-.08){this.top=Math.max(v,this.top-.003);this.peak=t}
-   if(this.top>=.26&&this.top-v>.26&&v<.56){
+   if(this.top>=.26&&this.top-v>.26&&v<.60){
     if(++this.n>=2){this.low=v;this.bottom=t;this.n=0}
    }else this.n=0;
   }else{

@@ -1,5 +1,6 @@
 // Use body scale and position only. Never store frames or identify faces.
 export class Subject {
+ constructor(preserveBriefGaps=false){this.preserveBriefGaps=preserveBriefGaps}
  aim(x,y){this.target={x,y}}
  select(t,poses,w,h){
   const candidates=[];
@@ -59,7 +60,14 @@ export class Subject {
    this.changed=true;
   }
   const dt=prev?t-prev.t:Infinity;
-  if(dt>450&&prev)this.changed=true;
+  if(dt>450&&prev){
+   // Preserve an interrupted press only if the same shoulder region returns
+   // without another candidate or a large change in body scale.
+   const close=this.preserveBriefGaps&&dt<=900&&candidates.length===1&&
+    Math.hypot((best.x-prev.x)*w/h,best.y-prev.y)<prev.scale*.55&&
+    Math.abs(Math.log(best.scale/prev.scale))<.36;
+   if(!close)this.changed=true;
+  }
   const velocity=axis=>this.changed||!prev||dt<=0?0:
    .5*prev['v'+axis]+.5*Math.max(-.00075,Math.min(.00075,(best[axis]-prev[axis])/dt));
   this.last={x:best.x,y:best.y,scale:best.scale,t,vx:velocity('x'),vy:velocity('y')};

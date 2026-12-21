@@ -1,7 +1,7 @@
 // Run after build.ps1 with playwright-core on NODE_PATH and a curl.y4m camera fixture in the build folder.
 const {chromium}=require('playwright-core');
 const fs=require('fs'),path=require('path');
-const dir=path.resolve(process.argv[2]||'D:/Development/TempoMobile')+path.sep,root=fs.readFileSync(dir+'latest.txt','utf8').trim()+'/assets/';
+const dir=path.resolve(process.argv[2]||'D:/Development/TempoMobile')+path.sep,root=(process.env.BUILD||fs.readFileSync(dir+'latest.txt','utf8').trim())+'/assets/';
 (async()=>{
  const b=await chromium.launch({channel:'msedge',headless:true,args:['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream','--use-file-for-fake-video-capture='+dir+'curl.y4m']});
  try{
@@ -23,7 +23,7 @@ const dir=path.resolve(process.argv[2]||'D:/Development/TempoMobile')+path.sep,r
 
  p.setDefaultTimeout(4000);
  const assert=require('node:assert/strict');
- const shot=async n=>{await p.waitForTimeout(700);await p.screenshot({path:dir+n+'14.png'})};
+ const shot=async n=>{await p.waitForTimeout(700);await p.screenshot({path:dir+n+'15.png'})};
 
  await p.evaluate(()=>localStorage.tempoProfile=JSON.stringify({goal:1,kg:72.5}));await p.reload();
  await p.waitForSelector('#age');assert.equal(await p.inputValue('#kg'),'72.5');

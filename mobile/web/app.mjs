@@ -90,7 +90,7 @@ function progress(n){
 function state(next){
  mode=next;document.body.dataset.mode=next;
  $('poseMode').hidden=!bench()||next!=='idle';
- $('framing').hidden=true;
+ $('framing').hidden=true;$('status').classList.toggle('warning',next==='ready'&&bench());
  if(next==='loading'){
   progress(0);
  }
@@ -156,7 +156,7 @@ async function start(){
   video.classList.toggle('mirror',front);video.srcObject=stream;await video.play();
   if(id!==epoch)return;
   origin=performance.now()+3000;tracker=bench()?new PressCounter():new SetTracker(move);
-  subject=new Subject();steady=null;report={frames:0,good:0,gaps:0,lastGood:null};
+  subject=new Subject(bench());steady=null;report={frames:0,good:0,gaps:0,lastGood:null};
   lastVideo=-1;state('ready');
   if(bench())spokenCoach.start(performance.now(),'Show the full pressing arm. Wait for green.');
   else say('Get ready. '+goal+' reps.',true)
@@ -219,11 +219,13 @@ function draw(t){
    overlay(canvas,video,visible,chosen?13+chosen.side:null,front,t/1000,frame);
    text('angle',chosen?.angle!=null?Math.round(chosen.angle)+'°':'—');
    if(mode==='ready'){
-    if(!ok||subject.changed||chosen.score<.48)steady=null;
+    if(!ok||subject.changed||chosen.score<.48){steady=null;tracker.reset()}
     else steady??=t;
     if(steady!=null&&t-steady>=550){
      origin=t;state('live');spokenCoach.start(t,'Arm detected. Start when ready.');
     }else{
+     // Retain the initial arm height, but never award a rep in setup.
+     if(steady!=null){tracker.step(t,arms);tracker.events.length=0}
      text('status','CHECK FRAME');
      $('framing').hidden=false;text('framing',prompt||'Hold steady…');
      text('message',prompt||'Checking your arm position…');
@@ -236,6 +238,7 @@ function draw(t){
     report.lastGood=t;report.good++;
    }
    if(tracker.step(t,select?[]:arms))hit();
+   $('status').classList.toggle('warning',!!prompt);
    text('status',!ok?'PAUSED':issue?'CHECK VIEW':'● TRACKING');
    $('framing').hidden=!prompt;
    text('framing',prompt);
