@@ -23,7 +23,7 @@ const dir=path.resolve(process.argv[2]||'D:/Development/TempoMobile')+path.sep,r
 
  p.setDefaultTimeout(4000);
  const assert=require('node:assert/strict');
- const shot=async n=>{await p.waitForTimeout(700);await p.screenshot({path:dir+n+'15.png'})};
+ const shot=async n=>{await p.waitForTimeout(700);await p.screenshot({path:dir+n+'16.png'})};
 
  await p.evaluate(()=>localStorage.tempoProfile=JSON.stringify({goal:1,kg:72.5}));await p.reload();
  await p.waitForSelector('#age');assert.equal(await p.inputValue('#kg'),'72.5');

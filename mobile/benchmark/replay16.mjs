@@ -25,7 +25,7 @@ for(const [group,file] of Object.entries({library:root+'comparison05.json',gym:'
    const sample=readPose(before,m,w,h,old.side);
    if(sample)prev++;
    old.step(t,sample);
-   if(newer.step(t,after,w,h).sample)valid++;
+   if(newer.step(t,b.ambiguous?null:after,w,h).sample)valid++;
   }
   const tag=single?(r.exact?'library':'proxy'):group;
   const row={group:tag,key:r.key,id:r.id,label:r.label??null,before:old.events.length,after:newer.events.length,prev,valid,frames:frames.length,url:r.url};

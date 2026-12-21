@@ -8,17 +8,28 @@ export class MovementTracker{
   this.move=move;
   this.range=move.id==='seat_tri'?{...move,active:128}:
    move.id==='kickback'?{...move,rest:146,active:160}:move;
-  this.cooldown=move.id==='barcurl'?750:450;
+  this.loaded=['back_squat','db_squat','goblet','seat_press','press','overhead'].includes(move.id);
+  this.cooldown=this.loaded?950:move.id==='barcurl'?750:450;
   this.events=[];
   this.reset();
  }
  reset(){
   this.tracks=[new SetTracker(this.range,this.options),new SetTracker(this.range,this.options)];
+  this.history=[[],[]];
   this.side=null;
   this.seen=-Infinity;
  }
  step(t,points,w,h){
   const samples=[0,1].map(side=>readPose(points,this.move,w,h,side,this.options.confidence));
+  // Suppress isolated jumps from occluded joints. Preserve short
+  // movements at low FPS by limiting the median to the last 230 ms.
+  if(this.loaded)for(const [i,p] of samples.entries()){
+   if(p?.angle==null||p.kind)continue;
+   const history=this.history[i];
+   history.push([t,p.angle]);
+   while(history.length>3||t-history[0][0]>230)history.shift();
+   if(history.length===3)p.angle=history.map(r=>r[1]).sort((a,b)=>a-b)[1];
+  }
   const hits=this.tracks.map((track,i)=>track.step(t,samples[i]));
   const best=samples.filter(Boolean).sort((a,b)=>b.score-a.score)[0];
   const current=samples[this.side];
