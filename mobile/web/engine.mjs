@@ -27,9 +27,9 @@ function torsoRatio(points,w,h){
  return ((c.y+d.y-a.y-b.y)*h/2)/width;
 }
 
-export function readPose(points,move,w,h,locked){
+export function readPose(points,move,w,h,locked,confidence=.55){
  const point=i=>points?.[i];
- const visible=p=>p&&p.visibility>.55&&p.x>0&&p.x<1&&p.y>0&&p.y<1;
+ const visible=p=>p&&p.visibility>confidence&&p.x>0&&p.x<1&&p.y>0&&p.y<1;
  const choices=[0,1].map(side=>{
    let travel,kind;
    const joints=move.ids.map(id=>point(id+side));
@@ -85,10 +85,10 @@ export function readPose(points,move,w,h,locked){
 }
 
 export class SetTracker{
- constructor(move){this.move=move;this.events=[];this.reset()}
+ constructor(move,options={}){this.options=options;this.move=move;this.events=[];this.reset()}
  reset(){this.motion=new Motion();this.kind=null;this.signal=null;this.height=null;this.reverse=null;this.torso=null;this.estimate=false;this.phase='ready';this.side=null;this.last=-1000;this.value=null;this.started=null}
  step(t,p){
-  if(t-this.last>450)this.reset();
+  if(t-this.last>(this.options.gap??450))this.reset();
   if(!p||this.side!=null&&p.side!==this.side)return false;
   if(this.kind&&this.kind!==p.kind)return false;
   if(!this.kind&&p.kind&&this.side!=null&&(p.kind==='WRIST'||p.angle==null))this.reset();
@@ -125,11 +125,14 @@ export class SetTracker{
    const lead=this.motion.predict(t,p.angle);
    progress+=lead/(active-rest);
   }
+  // Allow a small endpoint tolerance for projection and motion blur.
+  const margin=this.options.margin??0;
+  progress=(progress-margin)/(1-2*margin);
   // Anchor each uninterrupted set to its first observed endpoint.
   if(this.reverse===null && (progress<=0||progress>=1))this.reverse=progress>=1;
   if(this.reverse)progress=1-progress;
   if(progress<=0){
-   const hit=this.phase==='active'&&t-this.turn>=140&&t-this.started>=350;
+   const hit=this.phase==='active'&&t-this.turn>=(this.options.turn??140)&&t-this.started>=(this.options.duration??350);
    if(hit)this.events.push(t);
    this.phase='rest';this.started=null;
    return hit;
