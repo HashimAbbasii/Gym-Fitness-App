@@ -19,7 +19,7 @@ export class Subject {
   // A peripheral passer-by can temporarily become the only detection.
   // Reject a large jump and reacquire a dominant central torso after loss.
   const prev=this.last;
-  this.lost=false;
+  this.lost=false;this.ambiguous=false;
   if(this.target){
    const {x,y}=this.target;
    this.target=null;
@@ -54,6 +54,12 @@ export class Subject {
   }
   let best=candidates.sort((a,b)=>b.score-a.score)[0];
   if(!best||best.score<=0)return;
+  // A second detection by itself is not a conflict. Compare predicted
+  // continuity when available and relative prominence for a new track.
+  if(candidates.length>1){
+   const other=candidates[1];
+   this.ambiguous=prev&&t-prev.t<1200?best.score-other.score<.15:best.score<1.45*other.score;
+  }
   if(this.locked&&candidates.length>1&&best.score-candidates[1].score<.12)return;
   if(!this.locked&&prev&&lead!==best&&lead.scale>1.45*best.scale&&Math.abs(lead.x-.5)<.2&&Math.abs(best.x-.5)>.25){
    best=lead;

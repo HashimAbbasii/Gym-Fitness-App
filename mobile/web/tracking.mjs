@@ -7,7 +7,7 @@ export class MovementTracker{
   // extension. Treat completion as a rep estimate, never a form verdict.
   this.move=move;
   this.range=move.id==='seat_tri'?{...move,active:128}:
-   move.id==='kickback'?{...move,rest:150,active:163}:move;
+   move.id==='kickback'?{...move,rest:146,active:160}:move;
   this.cooldown=move.id==='barcurl'?750:450;
   this.events=[];
   this.reset();

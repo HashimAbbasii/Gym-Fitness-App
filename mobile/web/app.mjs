@@ -5,9 +5,13 @@ import {Subject} from './subject.mjs';
 let subject,steady,report;
 const frame=document.createElement('canvas'),pixels=frame.getContext('2d',{alpha:false});
 const bench=()=>move.id==='bench';
-function modelName(){return bench()&&localStorage.tempoBenchModel==='full'?'full':'lite'}
+const modelKey=()=>bench()?'tempoBenchModel':'tempoModel-'+move.id;
+function modelName(){return localStorage[modelKey()]==='full'?'full':'lite'}
 import {library} from './picker.mjs';
-import {moves,readPose,SetTracker} from './engine.mjs';
+import {MovementTracker} from './tracking.mjs';
+import {Skeleton,framing,instruction} from './framing.mjs';
+const skeleton=new Skeleton();
+import {moves} from './engine.mjs';
 import {preview,overlay} from './art.mjs';
 const $=id=>document.getElementById(id),video=document.querySelector('video'),canvas=document.querySelector('canvas'),dialog=document.querySelector('dialog');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -42,7 +46,7 @@ $('hero').addEventListener('touchend',e=>{
  swipe=null;
 });
 $('poseMode').onclick=()=>{
- localStorage.tempoBenchModel=modelName()==='lite'?'full':'lite';
+ localStorage[modelKey()]=modelName()==='lite'?'full':'lite';
  text('poseMode','Model · '+modelName().toUpperCase());
 };
 function pick(m){
@@ -55,9 +59,9 @@ function pick(m){
  if(changed||!$('title').textContent){try{target(Number(localStorage.getItem('target-'+m.id))||12)}catch{target(12)}}
  $('title').classList.toggle('long',m.name.length>17);text('title',m.name);text('group',m.group.toUpperCase()+'  /  '+m.view.toUpperCase()+' VIEW'+(m.beta?'  ·  BETA':''));
  text('hint',m.cue);text('joint',({13:'ELBOW',11:'SHOULDER',23:'HIP',25:'KNEE'})[m.ids[1]]);
- $('poseMode').hidden=!bench();
+ $('poseMode').hidden=mode!=='idle';
  text('poseMode','Model · '+modelName().toUpperCase());
- text('message',bench()?'Place phone diagonally beside bench. Leave space above the bar.':'Position your phone for a '+m.view.toLowerCase()+' view');
+ text('message',bench()?'Place phone diagonally beside bench. Leave space above the bar.':instruction(m));
  text('count','00');text('angle','—');text('time','00:00');
 }
 function sheet(title){
@@ -89,8 +93,8 @@ function progress(n){
 }
 function state(next){
  mode=next;document.body.dataset.mode=next;
- $('poseMode').hidden=!bench()||next!=='idle';
- $('framing').hidden=true;$('status').classList.toggle('warning',next==='ready'&&bench());
+ $('poseMode').hidden=next!=='idle';
+ $('framing').hidden=true;$('status').classList.toggle('warning',next==='ready');
  if(next==='loading'){
   progress(0);
  }
@@ -106,7 +110,7 @@ function stop(save=false){
  let result;
  if(save&&mode==='live'){
   const r={goal,name:move.name,count:tracker.events.length,time:$('time').textContent,date:new Date().toLocaleDateString()};
-  if(bench()&&report.frames){
+  if(report.frames){
    r.tracking={model:modelName(),clear:Math.round(report.good*100/report.frames),gaps:report.gaps};
   }
   result=r;
@@ -155,11 +159,11 @@ async function start(){
   if(actual&&actual!==(front?'user':'environment'))throw Error('Selected camera unavailable. Try the other lens.');
   video.classList.toggle('mirror',front);video.srcObject=stream;await video.play();
   if(id!==epoch)return;
-  origin=performance.now()+3000;tracker=bench()?new PressCounter():new SetTracker(move);
-  subject=new Subject(bench());steady=null;report={frames:0,good:0,gaps:0,lastGood:null};
+  origin=performance.now()+3000;tracker=bench()?new PressCounter():new MovementTracker(move);
+  skeleton.reset();subject=new Subject(true);steady=null;report={frames:0,good:0,gaps:0,lastGood:null};
   lastVideo=-1;state('ready');
   if(bench())spokenCoach.start(performance.now(),'Show the full pressing arm. Wait for green.');
-  else say('Get ready. '+goal+' reps.',true)
+  else spokenCoach.start(performance.now(),'Get ready. '+instruction(move));
  }catch(e){
   if(id!==epoch)return;
   stop();text('message',e.name==='NotAllowedError'?'Allow camera in Android settings, then retry.':['NotFoundError','OverconstrainedError'].includes(e.name)?'No camera found. Try the other lens.':e.message);
@@ -184,36 +188,26 @@ function draw(t){
  if($('trainer').hidden===false||dialog.open||document.hidden||t-lastDraw<33)return;
  lastDraw=t;
  if(mode==='idle'||mode==='loading'){preview(canvas,reduced?1:t/1000,move.id);return}
- if(mode==='ready'&&!bench()){
-  if(t<origin){
-   const tick=String(Math.ceil((origin-t)/1000));
-   if($('timer').textContent!==tick){
-    text('timer',tick);
-    if(!reduced)$('timer').animate([{transform:'scale(1.4)',opacity:0},{transform:'scale(1)',opacity:1}],280);
-   }
-   text('message','Starting in '+Math.ceil((origin-t)/1000)+' · '+move.view+' view');stageClear();return}
-  state('live');spokenCoach.start(t,move.cue||move.name)
- }
  const seconds=mode==='ready'?0:Math.max(0,Math.floor((t-origin)/1000));
  text('time',[Math.floor(seconds/60),seconds%60].map(n=>String(n).padStart(2,'0')).join(':'));
  if(video.readyState<2||lastVideo===video.currentTime)return;
  lastVideo=video.currentTime;
  try{
   lastTick=Math.max(lastTick+1,Math.floor(t));
-  // Draw the exact same image used for the bench landmarks.
-  if(bench()){
+  // Draw the same snapshot that produced the landmarks.
+  {
    const ratio=Math.min(1,960/Math.max(video.videoWidth,video.videoHeight));
    const w=Math.round(video.videoWidth*ratio),h=Math.round(video.videoHeight*ratio);
-   if(frame.width!==w||frame.height!==h){frame.width=w;frame.height=h;tracker.reset();steady=null}
+   if(frame.width!==w||frame.height!==h){frame.width=w;frame.height=h;tracker.reset();skeleton.reset();steady=null}
    pixels.drawImage(video,0,0,w,h);
   }
-  const poses=detector.detectForVideo(bench()?frame:video,lastTick).landmarks;
+  const poses=detector.detectForVideo(frame,lastTick).landmarks;
   const pts=subject.select(t,poses,video.videoWidth,video.videoHeight);
-  if(subject.changed)tracker.reset();
+  if(subject.changed){tracker.reset();skeleton.reset();steady=null}
   if(bench()){
    const {arms,chosen,visible,issue}=benchView(pts,frame.width,frame.height,tracker.side);
    if(chosen)tracker.side=chosen.side;
-   const select=subject.lost||poses.length>1&&!subject.locked;
+   const select=subject.lost||subject.ambiguous&&!subject.locked;
    const prompt=select?'Tap your shoulder to select yourself.':issue;
    const ok=!!chosen&&!select;
    overlay(canvas,video,visible,chosen?13+chosen.side:null,front,t/1000,frame);
@@ -246,27 +240,45 @@ function draw(t){
    spokenCoach.observe(t,prompt);
    return;
   }
-  const p=readPose(pts,move,video.videoWidth,video.videoHeight,tracker.side);
-  if(tracker.step(t,p))hit();
-  overlay(canvas,video,pts,p?move.ids[1]+p.side:null,front,t/1000);
-  text('status',subject.lost?'PAUSED':tracker.kind?tracker.kind+' EST.':tracker.height!=null?'HIP EST.':tracker.estimate?'●  TORSO EST.':subject.locked?'●  LOCKED':'●  LIVE');
-  text('angle',p?.angle!=null?Math.round(p.angle)+'°':'—');
-  const missing=move.ids.filter(i=>![i,i+1].some(j=>pts?.[j]?.visibility>.55&&pts[j].x>0&&pts[j].x<1&&pts[j].y>0&&pts[j].y<1));
-  const jointNames={11:'shoulder',13:'elbow',15:'wrist',23:'hip',25:'knee',27:'ankle'};
-  const lost=missing.length?'Show your '+missing.map(i=>jointNames[i]).join(', '):'Move into a clearer '+move.view.toLowerCase()+' view';
-  spokenCoach.observe(t,subject.lost?'Tap your shoulder to resume':!p?lost:
-   poses.length>1&&!subject.locked?'Tap your shoulder to select yourself':
-   tracker.phase==='ready'?'Show the starting position':tracker.phase==='active'?'Return to your starting position':'');
-  text('message',subject.lost?'Tap your shoulder to resume':!p?'Tracking paused · '+lost:tracker.phase==='ready'?'Show the starting position':tracker.phase==='active'?'Return to your starting position':poses.length>1&&!subject.locked?'Tap your shoulder to select yourself':move.cue)
+  const select=subject.lost||subject.ambiguous&&!subject.locked;
+  const {sample,hit:rep,phase,estimated,kind}=tracker.step(t,select?null:pts,frame.width,frame.height);
+  const {issue,ready}=framing(move,pts,sample,frame.width,frame.height);
+  const prompt=select?'Tap your shoulder to select yourself.':issue;
+  const showAngle=sample?.score>.55&&sample.angle!=null;
+  overlay(canvas,video,skeleton.draw(pts,t,frame.width,frame.height),showAngle?move.ids[1]+sample.side:null,front,t/1000,frame);
+  text('angle',showAngle?Math.round(sample.angle)+'°':'—');
+  if(mode==='ready'){
+   tracker.events.length=0;
+   if(!ready||select){steady=null;tracker.reset()}
+   else steady??=t;
+   if(steady==null||t-steady<450){
+    const cue=prompt||'Hold steady…';
+    $('framing').hidden=false;text('framing',cue);
+    text('status','CHECK FRAME');text('message',instruction(move));
+    spokenCoach.observe(t,prompt);return;
+   }
+   origin=t;state('live');spokenCoach.start(t,'Ready. '+goal+' reps. '+move.cue);
+  }else if(rep)hit();
+  report.frames++;
+  if(sample){
+   if(report.lastGood!=null&&t-report.lastGood>450)report.gaps++;
+   report.lastGood=t;report.good++;
+  }
+  $('status').classList.toggle('warning',!!prompt);
+  text('status',!sample?'PAUSED':prompt?'CHECK VIEW':estimated?(kind||'REP')+' EST.':subject.locked?'● LOCKED':'● TRACKING');
+  $('framing').hidden=!prompt;text('framing',prompt);
+  const cue=phase==='ready'?'Show the starting position':phase==='active'?'Return to your starting position':'';
+  spokenCoach.observe(t,prompt||cue);
+  text('message',cue&&!prompt?cue:move.cue);
  }catch(e){stop();text('message','Tracking interrupted. Restart camera.');console.error(e)}
 }
-function stageClear(){canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height)}
+
 try{move=moves.find(m=>m.id===localStorage.tempoMove)||move}catch{}
 pick(move);requestAnimationFrame(draw);
 
 // Invert the same contain transform used by the skeleton overlay.
 $('hero').addEventListener('click',e=>{
- if((mode!=='live'&&!(mode==='ready'&&bench()))||!video.videoWidth||e.target.closest('button'))return;
+ if((mode!=='live'&&mode!=='ready')||!video.videoWidth||e.target.closest('button'))return;
  const r=canvas.getBoundingClientRect();
  const scale=Math.min(r.width/video.videoWidth,r.height/video.videoHeight);
  const x=.5+(e.clientX-r.left-r.width/2)/(scale*video.videoWidth);
