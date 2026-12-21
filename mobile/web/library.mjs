@@ -5,7 +5,7 @@ const joints={E:[11,13,15],S:[23,11,13],H:[11,23,25],K:[23,25,27]};
 const rows=[];
 function add(group,id,name,range,base,pose,gear='none',view='Side'){
  const [key,rest,active]=range;
- const cue=base==='seat'?'Keep the seat and working joints visible':
+ const cue=id==='bench'?'Keep your shoulder, elbow and wrist in view':base==='seat'?'Keep the seat and working joints visible':
   base==='back'||base==='plank'?'Keep your full body in frame':
   view==='Front'?'Face the lens with room on both sides':
   'Show the working side from head to toe';

@@ -141,6 +141,11 @@ export function trainer({records,work,history,browse}){
   const remaining=repeat?progress(next).target-progress(next).reps:0;
   const alternative=repeat?list.find(m=>m!==next&&progress(m).reps<progress(m).target):null;
   show('summary','<header>'+logo+'<button id="backHome">Dashboard</button></header><div class="recap"><small>'+r.name.toUpperCase()+'</small><h1>'+(r.count>=r.goal?'Target hit!':r.count?'Set recorded':'No reps detected')+'</h1><div class="score">'+r.count+'<span> / '+r.goal+' reps</span></div><p>Set time · '+r.time+'</p><div id="rest"></div><h3>'+(repeat?remaining+' reps left · '+next.name:next?'Up next · '+next.name:'Today’s plan is complete')+'</h3></div><button id="continue" class="primary">'+(repeat?'Continue exercise':next?'Next exercise':'Back to dashboard')+' →</button><button id="repeat">Repeat this set</button>');
+  if(r.tracking){
+   const detail=document.createElement('p');
+   detail.textContent=r.tracking.model.toUpperCase()+' · Arm visible '+r.tracking.clear+'% · Tracking gaps '+r.tracking.gaps;
+   root.querySelector('.recap').append(detail);
+  }
   const performed=moves.find(m=>m.name===r.name);
   if(performed&&r.count){
    const rating=document.createElement('div');

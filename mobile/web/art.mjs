@@ -73,11 +73,17 @@ export function preview(canvas,t,id){
  line(c,[-140,y],[140,y],g,1.2);c.restore()
 }
 
-export function overlay(canvas,video,points,focus,front,t){
+export function overlay(canvas,video,points,focus,front,t,frame){
  const [c,w,h]=stage(canvas);
+ const vw=frame?.width||video.videoWidth,vh=frame?.height||video.videoHeight;
+ const scale=Math.min(w/vw,h/vh),W=vw*scale,H=vh*scale;
+ if(frame){
+  c.fillStyle='#0c0d13';c.fillRect(0,0,w,h);c.save();
+  if(front){c.translate(w,0);c.scale(-1,1)}
+  c.drawImage(frame,(w-W)/2,(h-H)/2,W,H);c.restore();
+ }
  if(!points)return;
- const scale=Math.min(w/video.videoWidth,h/video.videoHeight),W=video.videoWidth*scale,H=video.videoHeight*scale;
- const xy=points.map(p=>p.visibility>.55&&p.x>=0&&p.x<=1&&p.y>=0&&p.y<=1?
+ const xy=points.map(p=>p?.visibility>.55&&p.x>=0&&p.x<=1&&p.y>=0&&p.y<=1?
   [(w-W)/2+(front?1-p.x:p.x)*W,(h-H)/2+p.y*H]:null);
  c.shadowColor=lime;c.shadowBlur=6;
  for(const [a,b] of edges)if(xy[a]&&xy[b])line(c,xy[a],xy[b],lime,2.5);

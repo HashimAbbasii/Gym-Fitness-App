@@ -25,6 +25,7 @@ $vision="$Root\node_modules\@mediapipe\tasks-vision"
 Copy-Item "$vision\vision_bundle.mjs" $assets
 Copy-Item "$vision\wasm" $assets -Recurse
 Copy-Item $Model "$assets\pose.task"
+Copy-Item "D:/Development/GymAI/pose_landmarker_full.task" "$assets/pose-full.task"
 Copy-Item "$Root/llama.cpp-b5046/LICENSE" "$assets/llama-license.txt"
 Copy-Item "$Root/flite-2.2/COPYING" "$assets/flite-license.txt"
 Copy-Item "$Root/whisper.cpp-1.7.5/LICENSE" "$assets/whisper-license.txt"

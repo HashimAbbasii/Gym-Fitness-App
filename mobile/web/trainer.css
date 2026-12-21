@@ -177,3 +177,7 @@ nav{margin:14px 4px 0}
 #chatForm #talk.listening{background:#ffab96;animation:pulseMic .7s alternate infinite}
 @keyframes pulseMic{to{box-shadow:0 0 0 5px #ffab9633}}
 #listenStatus{flex-basis:100%;padding:6px;font-size:13px;color:var(--lime)}
+
+#poseMode,#framing{position:absolute;left:50%;transform:translateX(-50%);border:1px solid #ffffff38;border-radius:15px;background:#13131def;font-size:13px;padding:10px 14px;text-align:center}
+#poseMode{bottom:59px;color:var(--lime);white-space:nowrap}
+#framing{bottom:14px;width:90%;color:#ffe398;pointer-events:none}
