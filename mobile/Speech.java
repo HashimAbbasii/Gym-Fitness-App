@@ -1,6 +1,10 @@
 package app.tempo.coach;
 
 import android.Manifest;
+import android.speech.tts.TextToSpeech;
+import android.speech.tts.Voice;
+import java.util.Locale;
+import java.util.Comparator;
 import android.content.pm.PackageManager;
 import android.content.res.AssetManager;
 import android.media.*;
@@ -24,7 +28,35 @@ final class Speech {
     private volatile boolean awaiting;
     private boolean urdu;
     private static final int RATE=16000;
-    Speech(MainActivity a,WebView w){app=a;web=w;}
+    private TextToSpeech system;
+    private volatile boolean ready;
+    Speech(MainActivity a,WebView w){
+        app=a;web=w;
+        system=new TextToSpeech(app,status->app.runOnUiThread(()->{
+            if(status!=TextToSpeech.SUCCESS||system==null||system.getVoices()==null)return;
+            Voice best=system.getVoices().stream()
+                .filter(v->!v.isNetworkConnectionRequired()&&"en".equals(v.getLocale().getLanguage())
+                    &&!v.getFeatures().contains("notInstalled"))
+                .max(Comparator.comparingInt(Voice::getQuality)
+                    .thenComparingInt(v->Locale.US.equals(v.getLocale())?1:0)).orElse(null);
+            ready=best!=null&&system.setVoice(best)==TextToSpeech.SUCCESS;
+        }));
+    }
+    private void stopDevice(){app.runOnUiThread(()->{if(system!=null)system.stop();});}
+    @JavascriptInterface public boolean deviceReady(){return ready;}
+    @JavascriptInterface public void deviceSpeak(String raw,float rate){
+        if(!foreground||recording||raw==null||raw.trim().isEmpty())return;
+        final int ticket=generation.incrementAndGet();
+        app.runOnUiThread(()->{
+            if(ticket!=generation.get()||!foreground||recording)return;
+            if(ready&&system!=null){
+                system.setSpeechRate(Math.max(.75f,Math.min(1.25f,rate)));
+                if(system.speak(raw.substring(0,Math.min(raw.length(),850)),TextToSpeech.QUEUE_FLUSH,
+                    null,"tempo-"+ticket)==TextToSpeech.SUCCESS)return;
+            }
+            speak(raw,true);
+        });
+    }
     void resume(){foreground=true;}
     void pause(){
         foreground=false;
@@ -32,11 +64,11 @@ final class Speech {
         cancel();
         send(session,"error","Voice input paused. Tap the mic to start again.");
     }
-    void destroy(){cancel();pause();input.shutdownNow();output.shutdownNow();}
+    void destroy(){ready=false;if(system!=null){system.shutdown();system=null;}cancel();pause();input.shutdownNow();output.shutdownNow();}
     @JavascriptInterface public void cancel(){
-        ++session;recording=false;awaiting=false;generation.incrementAndGet();
+        stopDevice();++session;recording=false;awaiting=false;generation.incrementAndGet();
     }
-    @JavascriptInterface public void silence(){generation.incrementAndGet();}
+    @JavascriptInterface public void silence(){stopDevice();generation.incrementAndGet();}
     @JavascriptInterface public void finish(){recording=false;}
     @JavascriptInterface public void listen(boolean translate){
         app.runOnUiThread(()->{
@@ -97,6 +129,7 @@ final class Speech {
         if(!foreground||recording||raw==null||output.isShutdown())return;
         final String text=raw.substring(0,Math.min(raw.length(),850)).replaceAll("[^A-Za-z0-9 ,.'!?%-]"," ").trim();
         if(text.isEmpty())return;
+        stopDevice();
         final int ticket=generation.incrementAndGet();
         output.execute(()->{
             if(ticket!=generation.get())return;

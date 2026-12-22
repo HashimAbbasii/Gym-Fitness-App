@@ -2,7 +2,12 @@ const enabled=key=>localStorage[key]==='yes';
 const female=()=>localStorage.tempoSpeaker!=='male';
 const native=()=>window.TempoVoice;
 export function say(text,live=false){
- if(!document.hidden&&enabled(live?'tempoLive':'tempoRead'))native()?.speak(text,female());
+ if(!document.hidden&&enabled(live?'tempoLive':'tempoRead')){
+  const voice=native();
+  if((localStorage.tempoSpeaker||'device')==='device'&&voice?.deviceSpeak)
+   voice.deviceSpeak(text,Number(localStorage.tempoRate||.95));
+  else voice?.speak(text,female());
+ }
 }
 export function cancelSpeech(){
  native()?.cancel();
@@ -24,15 +29,17 @@ export function voicePanel(root,form){
  const panel=document.createElement('section');
  panel.className='voicePanel';
  panel.innerHTML=`<small>OFFLINE VOICE</small>
+ <button data-voice="device" id="deviceVoice">Phone voice</button>
+ <label>Phone voice speed <select id="voiceRate"><option value="0.85">Relaxed</option><option value="0.95">Natural</option><option value="1.1">Quick</option></select></label>
  <div class="speakers"><button data-voice="female">Female</button><button data-voice="male">Male</button><button id="quiet">Stop audio</button></div>
  <div class="voiceChecks"><label><input type="checkbox" id="tempoRead"> Read replies</label><label><input type="checkbox" id="tempoLive"> Live coaching</label></div>
  <label>Microphone language <select id="spoken"><option value="en">English</option><option value="ur">Urdu → English</option></select></label>
- <p>Tap a voice to preview. Tap the mic to talk for up to 12 seconds. Tap again to send. Urdu translation is experimental. Both voices speak English.</p>`;
+ <p>Tap a voice to preview. Tap the mic to talk for up to 12 seconds. Tap again to send. Urdu translation is experimental. Uses installed offline English speech. Female and Male use built-in voices.</p>`;
  root.querySelector('.intro').after(panel);
  const $=id=>root.querySelector('#'+id);
  const speakers=panel.querySelectorAll('[data-voice]');
  const refresh=()=>{
-  for(const b of speakers)b.setAttribute('aria-pressed',String((b.dataset.voice==='female')===female()));
+  for(const b of speakers)b.setAttribute('aria-pressed',String(b.dataset.voice===(localStorage.tempoSpeaker||'device')));
   for(const key of ['tempoRead','tempoLive'])$(key).checked=enabled(key);
   document.getElementById('voiceLive')?.refresh();
  };
@@ -44,6 +51,9 @@ export function voicePanel(root,form){
   say('Hi, I am Tempo. Ready for your next set?');
  };
  refresh();
+ $('deviceVoice').textContent=native()?.deviceReady?.()?'Phone voice · Offline':'Phone voice · Built-in fallback';
+ $('voiceRate').value=localStorage.tempoRate||'0.95';
+ $('voiceRate').onchange=e=>{localStorage.tempoRate=e.target.value;$('deviceVoice').click()};
  $('spoken').value=localStorage.tempoLang||'en';
  $('spoken').onchange=e=>localStorage.tempoLang=e.target.value;
  $('quiet').onclick=()=>native()?.silence();
