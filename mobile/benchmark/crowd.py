@@ -15,7 +15,7 @@ def extract(row):
         out.write_text(json.dumps(clip))
         print(name,len(clip['frames']),flush=True)
 
-def track_video(path):
+def track_video(path,world=False):
     cap=cv2.VideoCapture(str(path))
     fps=cap.get(5)
     if fps<=0:return
@@ -34,8 +34,12 @@ def track_video(path):
             t=round((n-1)*1000/fps)
             small=cv2.resize(frame,(round(w*512/max(w,h)),round(h*512/max(w,h))))
             im=mp.Image(image_format=mp.ImageFormat.SRGB,data=cv2.cvtColor(small,cv2.COLOR_BGR2RGB))
-            pose=detector.detect_for_video(im,t).pose_landmarks
+            result=detector.detect_for_video(im,t)
+            pose=result.pose_landmarks
             pts=[[[round(p.x,4),round(p.y,4),round(p.visibility,3)] for p in person] for person in pose]
+            if world:
+                for person,xyz in zip(pts,result.pose_world_landmarks):
+                    for p,v in zip(person,xyz):p.extend(round(k,5) for k in (v.x,v.y,v.z))
             frames.append([t,pts])
     cap.release()
     if frames:return dict(w=w,h=h,frames=frames)

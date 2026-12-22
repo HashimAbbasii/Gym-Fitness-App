@@ -14,6 +14,7 @@ const dir=path.resolve(process.argv[2]||'D:/Development/TempoMobile')+path.sep,r
  await p.addInitScript(()=>{
   window.spoken=[];
   window.TempoVoice={
+   deviceReady:()=>true,deviceSpeak:(text,rate)=>window.spoken.push({text,rate}),
    speak:(text,female)=>window.spoken.push({text,female}),silence(){},cancel(){},
    listen:urdu=>{window.urdu=urdu;window.voiceEvent('listening','')},
    finish:()=>{window.voiceEvent('processing','');window.voiceEvent('text','What exercise should I do next?')}
@@ -23,7 +24,7 @@ const dir=path.resolve(process.argv[2]||'D:/Development/TempoMobile')+path.sep,r
 
  p.setDefaultTimeout(4000);
  const assert=require('node:assert/strict');
- const shot=async n=>{await p.waitForTimeout(700);await p.screenshot({path:dir+n+'16.png'})};
+ const shot=async n=>{await p.waitForTimeout(700);await p.screenshot({path:dir+n+'17.png'})};
 
  await p.evaluate(()=>localStorage.tempoProfile=JSON.stringify({goal:1,kg:72.5}));await p.reload();
  await p.waitForSelector('#age');assert.equal(await p.inputValue('#kg'),'72.5');
@@ -52,6 +53,8 @@ const dir=path.resolve(process.argv[2]||'D:/Development/TempoMobile')+path.sep,r
  await p.click('#askCoach');
  await p.click('[data-voice="male"]');await p.click('[data-voice="female"]');
  assert.deepEqual(await p.evaluate(()=>window.spoken.map(x=>x.female)),[false,true]);
+ await p.click('#deviceVoice');await p.selectOption('#voiceRate','0.85');
+ assert.deepEqual(await p.evaluate(()=>window.spoken.slice(-2).map(x=>x.rate)),[.95,.85]);
  await p.check('#tempoLive');await p.selectOption('#spoken','ur');
  await p.evaluate(()=>scrollTo(0,0));await shot('voice');
  await p.click('#talk');assert.ok(await p.evaluate(()=>window.urdu));await p.click('#talk');
