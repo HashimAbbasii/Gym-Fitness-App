@@ -62,6 +62,8 @@ class Counter:
         self.window.append(self.motion.step(img))
         self.window=self.window[-31:]
         x=torch.from_numpy(np.stack(self.window).T.copy())[None]
-        self.total+=self.net(x)[0,0,-1].item()*.25
+        # A positive density head would otherwise count during a stationary rest.
+        if self.window[-1][-1]>.2:
+            self.total+=self.net(x)[0,0,-1].item()*.25
         return round(self.total)
 if __name__=='__main__':train()
