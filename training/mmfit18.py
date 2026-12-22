@@ -6,7 +6,7 @@ url='https://s3.eu-west-2.amazonaws.com/vradu.uk/mm-fit.zip'
 size=1742309258
 root.mkdir(exist_ok=True,parents=True)
 def get(start,end):
-    b=subprocess.check_output(['curl.exe','-fsSL','--retry','3','--max-time','100','-H','If-Match: "c72b4cb675f8947c448aa57622f86af3-102"','-r',f'{start}-{end}',url])
+    b=subprocess.check_output(['curl.exe','-fsSL','--retry','4','--retry-all-errors','--max-time','100','-H','If-Match: "c72b4cb675f8947c448aa57622f86af3-102"','-r',f'{start}-{end}',url])
     if len(b)!=end-start+1:raise ValueError(len(b))
     return b
 
