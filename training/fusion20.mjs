@@ -14,9 +14,19 @@ function movement(id,p,r,m){
  if(id==='situp'&&h!=null)return h-s;
  if(id==='jack'&&y(13)!=null)return (s-y(13))/scale;
  if(id==='pull')return -s/0.45;
- if(id==='pushup'||id==='squat'||id==='back_squat')return s/scale;
+ if(id==='squat'||id==='back_squat'){
+  const knee=y(25);
+  if(h!=null&&knee!=null)return (h-knee+s)/2;
+  return;
+ }
+ if(id==='pushup'){
+  // Exclude stepping into the plank or standing up between demonstrations.
+  const knee=y(25);
+  if(h!=null&&h-s>.13||knee!=null&&knee-s>.22)return;
+  return s;
+ }
  if(['seat_press','press','pushdown','seat_tri','skull','preacher','barcurl','pulldown'].includes(id)&&w!=null)return s-w;
- if(['jack','front','bench','press','seat_press','upright','pushdown','pulldown','skull','seat_tri'].includes(id)&&w!=null)return (s-w)/scale;
+ if(['jack','front','bench','upright'].includes(id)&&w!=null)return (s-w)/scale;
  if(!m)return;
  const pose=readPose(p,m,r,1,null,.48);
  if(pose?.angle!=null)return (pose.angle-m.rest)/(m.active-m.rest);
@@ -24,15 +34,16 @@ function movement(id,p,r,m){
 
 // Alternate detected extrema with a hysteresis band and bounded dropout recovery.
 class Turns{
- constructor(band){this.band=band;this.reset()}
+ constructor(band,downFirst){this.band=band;this.downFirst=downFirst;this.reset()}
  reset(){this.dir=0;this.last=-Infinity;this.turns=0}
  step(t,x){
   if(!Number.isFinite(x))return false;
-  if(t-this.last>550){this.reset();this.lo=this.hi=x;this.at=t}
+  if(t-this.last>720){this.reset();this.lo=this.hi=x;this.at=t}
   this.last=t;
   this.lo=Math.min(this.lo,x);this.hi=Math.max(this.hi,x);
   const rise=x-this.lo>=this.band,fall=this.hi-x>=this.band;
   if(t-this.at<135)return false;
+  if(!this.dir&&this.downFirst&&!rise)return false;
   if((this.dir<=0&&rise)||(this.dir>=0&&fall)){
    this.dir=rise?1:-1;this.at=t;this.lo=this.hi=x;this.turns++;
    return this.turns%2===0;
@@ -44,9 +55,10 @@ class Turns{
 export class Fusion{
  constructor(id){
   this.id=aliases[id]||id;this.m=moves.find(m=>m.id===this.id);
+  if(!this.m&&this.id!=='pull')throw new Error('Unknown exercise '+id);
   this.core=this.m&&new MovementTracker(this.m);
   this.subject=new Subject(true);
-  this.cycles=new Turns(({seat_press:.105,press:.10,pushdown:.10,seat_tri:.12,skull:.12,preacher:.13,barcurl:.13,pulldown:.15,situp:.065,pull:.55,front:.57,jack:.36,bench:.42,pushup:.32,squat:.36,back_squat:.36})[this.id]??.52);
+  this.cycles=new Turns(({seat_press:.105,press:.10,pushdown:.10,seat_tri:.12,skull:.12,preacher:.13,barcurl:.13,pulldown:.15,situp:.065,pull:.55,front:.57,jack:.36,bench:.42,pushup:.105,squat:.095,back_squat:.095})[this.id]??.52,['pushup','squat','back_squat'].includes(this.id));
   this.video=0;this.events=[];this.last=-Infinity;this.covered=0;this.frames=0;this.history=[];
   this.beats=[];this.gaps=[];this.published=0;
  }
@@ -58,7 +70,15 @@ export class Fusion{
   if(sub.changed){this.core?.reset();this.cycles.reset()}
   if(sub.lost||sub.ambiguous&&!sub.locked)p=null;
   this.core?.step(t,p,w,h);
-  const x=movement(this.id,p,w/h,this.m);
+  let x=movement(this.id,p,w/h,this.m);
+  // Acquire a stable horizontal pose before counting a descent into a push-up.
+  if(this.id==='pushup'){
+   if(!Number.isFinite(x)||sub.changed)this.plank=null;
+   else{
+    this.plank??=t;
+    if(t-this.plank<300)x=undefined;
+   }
+  }
   this.frames++;
   if(Number.isFinite(x))this.covered++;
   if(Number.isFinite(x))this.history.push([t,x]);
@@ -96,10 +116,14 @@ export class Fusion{
   const tempo=joint+this.gaps.length;
   const dynamic=['front','jack','pull','situp','bench','pushup','squat'].includes(this.id);
   let estimate=base;
+  const periods=this.beats.slice(-6).map((v,i,a)=>i?v.t-a[i-1].t:0).slice(1);
+  const consistent=periods.length>=3&&Math.max(...periods)<1.55*Math.min(...periods);
   if(dynamic){
    estimate=visual;
-   if(this.id!=='squat'&&coverage>.7&&tempo>=4&&tempo-this.video>=1.85&&tempo<=Math.max(visual*1.7,base))estimate=tempo;
+   if((this.id!=='squat'||consistent)&&coverage>.7&&tempo>=4&&tempo-this.video>=1.85&&tempo<=Math.max(visual*1.7,base))estimate=tempo;
    if(coverage>.7&&base===joint&&base>0&&base-this.video>=1.85)estimate=base;
+   if(['bench','pushup','squat'].includes(this.id)&&consistent&&coverage>.7&&joint>=4&&Math.abs(joint-visual)<=3)
+    estimate=joint;
   }else if(base===0&&coverage<.45)estimate=visual;
   else if(visual>base&&joint>base&&joint<=base+3)estimate=joint;
   else if(coverage>.8&&['pushdown','seat_press','bar_row'].includes(this.id)&&visual>=base-1&&joint>base&&tempo<=base+3)
