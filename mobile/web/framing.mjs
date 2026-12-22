@@ -35,10 +35,20 @@ export class Skeleton{
  draw(points,t,w,h){
   if(!points){this.reset();return}
   const previous=this.last,dt=t-this.t;
+  // Anchor smoothing in the moving torso frame so camera pans do not
+  // leave the limbs behind. Ignore large jumps and missing anchors.
+  const shifts=[11,12,23,24].flatMap(i=>{
+   const a=points[i],b=previous?.[i];
+   if(!b||!inView(a)||a.visibility<.65)return [];
+   return [[a.x-b.x,a.y-b.y]];
+  });
+  const shift=k=>shifts.length>=3?shifts.map(p=>p[k]).sort((a,b)=>a-b)[1]:0;
+  const dx=shift(0),dy=shift(1);
   this.t=t;
   this.last=points.map((p,i)=>{
    if(!inView(p)||p.visibility<=.55)return null;
-   const q=previous?.[i];
+   const last=previous?.[i];
+   const q=last&&{x:last.x+dx,y:last.y+dy};
    if(!q||dt>180||Math.hypot((p.x-q.x)*w,(p.y-q.y)*h)>.018*Math.min(w,h))return p;
    const alpha=1-Math.exp(-dt/52);
    return {...p,x:q.x+alpha*(p.x-q.x),y:q.y+alpha*(p.y-q.y)};

@@ -1,3 +1,5 @@
+import {alignedAngle} from './alignment.mjs';
+import {Phase} from './phase.mjs';
 import {readPose,SetTracker} from './engine.mjs';
 
 export class MovementTracker{
@@ -16,11 +18,16 @@ export class MovementTracker{
  reset(){
   this.tracks=[new SetTracker(this.range,this.options),new SetTracker(this.range,this.options)];
   this.history=[[],[]];
+  this.filters=[new Phase(),new Phase()];
   this.side=null;
   this.seen=-Infinity;
  }
  step(t,points,w,h){
   const samples=[0,1].map(side=>readPose(points,this.move,w,h,side,this.options.confidence));
+  for(const sample of samples)if(sample?.joints){
+   sample.displayAngle=alignedAngle(sample.angle,sample.joints);
+   if(this.options.depthForCounting)sample.angle=sample.displayAngle;
+  }
   // Suppress isolated jumps from occluded joints. Preserve short
   // movements at low FPS by limiting the median to the last 230 ms.
   if(this.loaded)for(const [i,p] of samples.entries()){
@@ -30,7 +37,7 @@ export class MovementTracker{
    while(history.length>3||t-history[0][0]>230)history.shift();
    if(history.length===3)p.angle=history.map(r=>r[1]).sort((a,b)=>a-b)[1];
   }
-  const hits=this.tracks.map((track,i)=>track.step(t,samples[i]));
+  const hits=this.tracks.map((track,i)=>track.step(t,this.filters[i].apply(t,samples[i],this.range)));
   const best=samples.filter(Boolean).sort((a,b)=>b.score-a.score)[0];
   const current=samples[this.side];
   if(best&&(this.side==null||!current&&t-this.seen>450)){

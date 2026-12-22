@@ -9,6 +9,7 @@ const modelKey=()=>bench()?'tempoBenchModel':'tempoModel-'+move.id;
 function modelName(){return localStorage[modelKey()]==='full'?'full':'lite'}
 import {library} from './picker.mjs';
 import {MovementTracker} from './tracking.mjs';
+import {attachWorld} from './alignment.mjs';
 import {Skeleton,framing,instruction} from './framing.mjs';
 const skeleton=new Skeleton();
 import {moves} from './engine.mjs';
@@ -201,7 +202,8 @@ function draw(t){
    if(frame.width!==w||frame.height!==h){frame.width=w;frame.height=h;tracker.reset();skeleton.reset();steady=null}
    pixels.drawImage(video,0,0,w,h);
   }
-  const poses=detector.detectForVideo(frame,lastTick).landmarks;
+  const result=detector.detectForVideo(frame,lastTick);
+  const poses=result.landmarks.map((pose,i)=>attachWorld(pose,result.worldLandmarks?.[i]));
   const pts=subject.select(t,poses,video.videoWidth,video.videoHeight);
   if(subject.changed){tracker.reset();skeleton.reset();steady=null}
   if(bench()){
@@ -245,8 +247,8 @@ function draw(t){
   const {issue,ready}=framing(move,pts,sample,frame.width,frame.height);
   const prompt=select?'Tap your shoulder to select yourself.':issue;
   const showAngle=sample?.score>.55&&sample.angle!=null;
-  overlay(canvas,video,skeleton.draw(pts,t,frame.width,frame.height),showAngle?move.ids[1]+sample.side:null,front,t/1000,frame);
-  text('angle',showAngle?Math.round(sample.angle)+'°':'—');
+  overlay(canvas,video,skeleton.draw(select?null:pts,t,frame.width,frame.height),showAngle?move.ids[1]+sample.side:null,front,t/1000,frame);
+  text('angle',showAngle?Math.round(sample.displayAngle??sample.angle)+'°':'—');
   if(mode==='ready'){
    tracker.events.length=0;
    if(!ready||select){steady=null;tracker.reset()}

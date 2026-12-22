@@ -79,7 +79,7 @@ export function readPose(points,move,w,h,locked,confidence=.55){
      kind='HEEL';
     }
    }
-   return {side,ratio,height,travel,kind,angle:Math.abs(Math.atan2(x*v-y*u,x*u+y*v)*180/Math.PI),score:Math.min(...joints.map(p=>p.visibility))};
+   return {side,ratio,height,travel,kind,angle:Math.abs(Math.atan2(x*v-y*u,x*u+y*v)*180/Math.PI),joints,score:Math.min(...joints.map(p=>p.visibility))};
  });
  return locked==null?choices.filter(Boolean).sort((a,b)=>b.score-a.score)[0]:choices[locked];
 }

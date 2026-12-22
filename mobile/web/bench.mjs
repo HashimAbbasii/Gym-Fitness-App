@@ -1,3 +1,4 @@
+import {alignedAngle} from './alignment.mjs';
 // Vertical wrist travel relative to projected arm length. Track each arm
 // independently so a side change cannot generate motion by itself.
 const inside=p=>p&&p.x>0&&p.x<1&&p.y>0&&p.y<1;
@@ -9,7 +10,7 @@ export function arm(points,side,w,h){
  if(Math.min(upper,lower)<.025*Math.min(w,h)||size<.13*Math.min(w,h))return;
  const angle=Math.acos(Math.max(-1,Math.min(1,(upper**2+lower**2-length(a,c)**2)/(2*upper*lower))))*180/Math.PI;
  const score=Math.min(a.visibility,b.visibility,c.visibility);
- return {side,score,angle:score>.55?angle:null,value:(a.y-c.y)*h/size,size,points:[a,b,c]};
+ return {side,score,angle:score>.55?alignedAngle(angle,[a,b,c]):null,value:(a.y-c.y)*h/size,size,points:[a,b,c]};
 }
 class Cycle{
  step(t,p){
