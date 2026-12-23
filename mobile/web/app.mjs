@@ -212,8 +212,8 @@ function draw(t){
    const select=subject.lost||subject.ambiguous&&!subject.locked;
    const prompt=select?'Tap your shoulder to select yourself.':issue;
    const ok=!!chosen&&!select;
-   overlay(canvas,video,visible,chosen?13+chosen.side:null,front,t/1000,frame);
-   text('angle',chosen?.angle!=null?Math.round(chosen.angle)+'°':'—');
+   overlay(canvas,video,select?null:visible,chosen?13+chosen.side:null,front,t/1000,frame);
+   text('angle',!select&&chosen?.angle!=null?Math.round(chosen.angle)+'°':'—');
    if(mode==='ready'){
     if(!ok||subject.changed||chosen.score<.48){steady=null;tracker.reset()}
     else steady??=t;
@@ -235,7 +235,7 @@ function draw(t){
    }
    if(tracker.step(t,select?[]:arms))hit();
    $('status').classList.toggle('warning',!!prompt);
-   text('status',!ok?'PAUSED':issue?'CHECK VIEW':'● TRACKING');
+   text('status',!ok?'PAUSED':issue?'CHECK VIEW':subject.locked?'● LOCKED':'● TRACKING');
    $('framing').hidden=!prompt;
    text('framing',prompt);
    text('message',prompt||'Arm visible · '+(tracker.phase==='active'?'Watching for the return':'Tracking your press'));
