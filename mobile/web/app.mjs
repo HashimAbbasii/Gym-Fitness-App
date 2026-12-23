@@ -207,7 +207,7 @@ function draw(t){
   const pts=subject.select(t,poses,video.videoWidth,video.videoHeight);
   if(subject.changed){tracker.reset();skeleton.reset();steady=null}
   if(bench()){
-   const {arms,chosen,visible,issue}=benchView(pts,frame.width,frame.height,tracker.side);
+   const {arms,chosen,visible,issue}=benchView(pts,frame.width,frame.height,tracker.side,tracker.depth,t);
    if(chosen)tracker.side=chosen.side;
    const select=subject.lost||subject.ambiguous&&!subject.locked;
    const prompt=select?'Tap your shoulder to select yourself.':issue;

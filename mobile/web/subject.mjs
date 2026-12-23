@@ -3,6 +3,7 @@ export class Subject {
  constructor(preserveBriefGaps=false){this.preserveBriefGaps=preserveBriefGaps}
  aim(x,y){this.target={x,y}}
  select(t,poses,w,h){
+  this.changed=false;this.ambiguous=false;
   const candidates=[];
   for(const points of poses){
    const visible=i=>points[i]?.visibility>.5;
@@ -14,7 +15,10 @@ export class Subject {
    const scale=Math.max(distance(a,b),...([23,24].filter(i=>visible(i)&&visible(i-12)).map(i=>distance(points[i],points[i-12])*.7)));
    if(scale<.045||x<0||x>1||y<0||y>1)continue;
    const center=Math.hypot(x-.5,(y-.4)*.5);
-   candidates.push({points,x,y,scale,score:scale/(1+2*center)});
+   const hips=[23,24].filter(visible);
+   const axis=hips.length?hips.map(i=>[(points[i].x-x)*w/h,points[i].y-y])
+    .reduce((v,p)=>[v[0]+p[0]/hips.length,v[1]+p[1]/hips.length],[0,0]):null;
+   candidates.push({points,x,y,scale,axis,score:scale/(1+2*center)});
   }
   // A peripheral passer-by can temporarily become the only detection.
   // Reject a large jump and reacquire a dominant central torso after loss.
@@ -33,9 +37,10 @@ export class Subject {
     }
    }
    if(nearest){
+    this.anchor=nearest.scale;
     this.locked=true;
     this.changed=true;
-    this.last={x:nearest.x,y:nearest.y,scale:nearest.scale,t,vx:0,vy:0};
+    this.last={x:nearest.x,y:nearest.y,scale:nearest.scale,axis:nearest.axis,t,vx:0,vy:0};
     return nearest.points;
    }
   }
@@ -50,17 +55,28 @@ export class Subject {
     const shift=Math.min(observed,predicted);
     const change=Math.abs(Math.log(c.scale/prev.scale));
     c.score=1-shift/Math.max(.18,prev.scale*.95)-change*.65;
+    if(this.locked){
+     // Keep the tapped athlete's scale as a fixed reference. Check torso
+     // direction only when both detections include the hips.
+     const drift=Math.abs(Math.log(c.scale/this.anchor));
+     const axis=c.axis&&prev.axis?Math.hypot(c.axis[0]-prev.axis[0],c.axis[1]-prev.axis[1])/prev.scale:0;
+     c.score-=Math.min(.45,.38*axis)+.18*drift;
+     if(drift>.65||axis>1.15||c.score<.22)c.score=-1;
+    }
    }
   }
   let best=candidates.sort((a,b)=>b.score-a.score)[0];
-  if(!best||best.score<=0)return;
+  if(!best||best.score<=0){
+   if(this.locked)this.lost=true;
+   return;
+  }
   // A second detection by itself is not a conflict. Compare predicted
   // continuity when available and relative prominence for a new track.
   if(candidates.length>1){
    const other=candidates[1];
    this.ambiguous=prev&&t-prev.t<1200?best.score-other.score<.15:best.score<1.45*other.score;
   }
-  if(this.locked&&candidates.length>1&&best.score-candidates[1].score<.12)return;
+  if(this.locked&&this.ambiguous){this.lost=true;return}
   if(!this.locked&&prev&&lead!==best&&lead.scale>1.45*best.scale&&Math.abs(lead.x-.5)<.2&&Math.abs(best.x-.5)>.25){
    best=lead;
    this.changed=true;
@@ -76,7 +92,7 @@ export class Subject {
   }
   const velocity=axis=>this.changed||!prev||dt<=0?0:
    .5*prev['v'+axis]+.5*Math.max(-.00075,Math.min(.00075,(best[axis]-prev[axis])/dt));
-  this.last={x:best.x,y:best.y,scale:best.scale,t,vx:velocity('x'),vy:velocity('y')};
+  this.last={x:best.x,y:best.y,scale:best.scale,axis:best.axis,t,vx:velocity('x'),vy:velocity('y')};
   return best.points;
  }
 }

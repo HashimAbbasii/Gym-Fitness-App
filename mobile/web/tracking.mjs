@@ -1,4 +1,4 @@
-import {alignedAngle} from './alignment.mjs';
+import {DepthAngle} from './alignment.mjs';
 import {Phase} from './phase.mjs';
 import {readPose,SetTracker} from './engine.mjs';
 
@@ -17,6 +17,7 @@ export class MovementTracker{
  }
  reset(){
   this.tracks=[new SetTracker(this.range,this.options),new SetTracker(this.range,this.options)];
+  this.depth=[new DepthAngle(),new DepthAngle()];
   this.history=[[],[]];
   this.filters=[new Phase(),new Phase()];
   this.side=null;
@@ -25,7 +26,7 @@ export class MovementTracker{
  step(t,points,w,h){
   const samples=[0,1].map(side=>readPose(points,this.move,w,h,side,this.options.confidence));
   for(const sample of samples)if(sample?.joints){
-   sample.displayAngle=alignedAngle(sample.angle,sample.joints);
+   sample.displayAngle=this.depth[sample.side].update(t,sample.angle,sample.joints);
    if(this.options.depthForCounting)sample.angle=sample.displayAngle;
   }
   // Suppress isolated jumps from occluded joints. Preserve short
